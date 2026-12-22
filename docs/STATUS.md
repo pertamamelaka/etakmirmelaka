@@ -1,6 +1,6 @@
 # Status Pelaksanaan (ikut 06-IPD.md)
 
-Tarikh: 17/12/2026 · Semua fasa 0 hingga 10.2 siap dan diuji secara tempatan. Tambahan: laman web ahli (pengumuman dan artikel).
+Tarikh: 22/12/2026 · Semua fasa 0 hingga 10.2 siap dan diuji secara tempatan. Tambahan: laman web ahli (pengumuman dan artikel).
 
 Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential sebenar atau keputusan persatuan
 
@@ -12,7 +12,7 @@ Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential se
 | Fasa 0 Setup | 7 | ✅ |
 | Fasa 1 Auth | 63 | ✅ |
 | Fasa 2 Guru | 35 | ✅ |
-| Fasa 3 Yuran | 43 | ✅ |
+| Fasa 3 Yuran | 44 | ✅ |
 | Fasa 4 Bayaran manual & resit | 30 | ✅ |
 | Fasa 5 Bayarcash (mock API v3) | 27 | ✅ |
 | Fasa 6 Aduan | 14 | ✅ |
@@ -24,11 +24,25 @@ Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential se
 | Emel melalui Gmail API (mock Google) | 25 | ✅ |
 | Laman web ahli: pengumuman dan artikel | 50 | ✅ |
 | Pentest automatik (Fasa 10.2) | 38 | ✅ |
-| **Jumlah** | **519** | ✅ |
+| Alat penukar PDF yuran lama | 11 | ✅ |
+| Bayaran sebahagian, rekod kutipan, kunci kadar | 33 | ✅ |
+| Perbelanjaan dan kewangan ahli | 17 | ✅ |
+| Migrasi pangkalan data lama | 5 | ✅ |
+| **Jumlah** | **556** | ✅ |
 
 Ujian pelayar (Playwright, desktop + Pixel 7): aliran guru bayar slip > bendahari lulus > resit PDF; bayaran online mock > kembali > berjaya; tuntutan guru hantar > SU semak; eksport Excel/PDF; semak resit awam; tiada ralat konsol, tiada skrol mendatar.
 
 Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; matriks satu daerah 22 ms; Yuran Saya 12 ms.
+
+## Bayaran sebahagian dan kewangan (tambahan, 22/12/2026)
+
+- **Bayaran sebahagian (Separa)**: ahli bayar apa-apa jumlah (minimum di Tetapan, asal RM10). Wang menyelesaikan tahun paling lama dahulu. Tahun yang dibayar secara ansuran dikira pada kadar **tahunan**. Setiap bayaran dapat resit sendiri.
+- **Rekod Kutipan**: Bendahari merekod tunai, potongan elaun atau pindahan untuk ramai ahli sekaligus; resit dijana terus dan tidak boleh dibatalkan.
+- **Kadar dikunci** selepas ada bayaran; ubah hanya dengan sebab (audit).
+- **Ahli berhenti/meninggal**: tunggakan sehingga tarikh status kekal, tiada hapus kira.
+- **Perbelanjaan**: Bendahari merekod, resit ke Drive (folder `belanja`), batal dengan sebab; rekod kekal.
+- **Kewangan Persatuan**: semua ahli nampak carta agregat yang diterbitkan Bendahari. Tiada nama atau perihal belanja. Tuntutan kurang daripada 3 digabung ke Lain-lain; peratus status disembunyikan jika kurang daripada 10 ahli. "Beza" bukan baki bank.
+- Jadual baharu: `payment_methods`, `expense_categories`, `expenses`, `finance_reports` (28 jadual).
 
 ## Laman web ahli (tambahan, 17/12/2026)
 
@@ -86,6 +100,8 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 
 ## Perlu tindakan/keputusan client
 
+- Maksud "(Elaun)" dalam rekod lama (kini direkod sebagai Potongan elaun).
+- Bayaran tahunan dan bulanan: sahkan kedua-duanya wujud, dan kadar berbeza ikut tahun sahaja (andaian sistem), bukan ikut ahli.
 - Konfigurasi tuntutan (kadar, had, syarat, dokumen, maksud "Berhenti").
 - Kadar yuran 2020-2027 dan peraturan bayaran tahunan.
 - Senarai guru (Excel) dan rekod bayaran lama.

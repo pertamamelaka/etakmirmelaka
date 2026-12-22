@@ -15,7 +15,7 @@ Nama menu di dashboard Cloudflare/Google/Bayarcash kerap berubah. Jika label tid
 |---|-------|---------------|------|
 | A1 | Google (Gmail) persatuan, cth `etakmir.pgtm@gmail.com` | Persatuan | Pemilik projek Google Cloud, Drive (fail) dan Google Sign-In. Aktifkan 2FA. Jangan guna Gmail peribadi AJK. |
 | A2 | Cloudflare | Persatuan (AnnurPro sebagai ahli/admin sementara) | Pelan percuma mencukupi. Daftar guna email A1. |
-| A3 | GitHub | AnnurPro atau persatuan | Repo **private** `etakmir-melaka`. |
+| A3 | GitHub | AnnurPro atau persatuan | Repo **private** `pertamamelaka/etakmirmelaka`. |
 | A4 | Bayarcash merchant | Persatuan (nama & akaun bank persatuan) | Mohon awal; kelulusan KYC ambil masa. Minta akses sandbox dahulu. |
 | A5 | Domain (pilihan) | Persatuan | Cth `etakmir.pgtm.my`. Tanpa domain, guna alamat `*.workers.dev`. |
 
@@ -28,15 +28,15 @@ Simpan semua kata laluan dalam pengurus kata laluan (Bitwarden/1Password), bukan
 1. Cloudflare dashboard > **Storage & Databases** > **D1** > **Create database**. Nama: `etakmir`. Lokasi: pilih Asia (APAC) jika ditanya.
 2. Buka database > tab **Console**. Salin seluruh isi `db/schema.sql`, tampal, **Execute**.
 3. Salin seluruh isi `db/seed.sql`, tampal, **Execute**.
-4. Semak tab **Tables**: patut ada 24 jadual.
-   - **Database sedia ada (naik taraf):** jalankan semula seluruh `db/schema.sql` di Console. Ia selamat dijalankan berulang (`IF NOT EXISTS`); hanya jadual baharu (contoh `posts`, `post_files` untuk laman web) dicipta, data lama tidak disentuh.
+4. Semak tab **Tables**: patut ada 28 jadual.
+   - **Database sedia ada (naik taraf):** jangan jalankan semula `schema.sql`; ia tidak menambah lajur pada jadual lama. Jalankan fail dalam `db/migrasi/` ikut nombor, sekali sahaja, sebelum deploy kod baharu. Ikut `docs/LANGKAH-MANUAL.md`.
 5. Salin **Database ID** (bukan rahsia). Buka `wrangler.toml` dalam repo, ganti `database_id = "00000000-..."` dengan ID itu, commit.
 
 ---
 
 ## Bahagian C: Repo GitHub dan Worker
 
-1. Cipta repo private `etakmir-melaka` di GitHub. Muat naik semua fail projek **kecuali** `node_modules/`, `.wrangler/` dan `.dev.vars` (sudah dalam `.gitignore`).
+1. Repo private `pertamamelaka/etakmirmelaka` di GitHub. Muat naik semua fail projek **kecuali** `node_modules/`, `.wrangler/` dan `.dev.vars` (sudah dalam `.gitignore`).
 2. Cloudflare > **Workers & Pages** > **Create** > **Import a repository** (Connect to Git) > pilih repo.
    - Project name: `etakmir-melaka`
    - Build command: kosong. Deploy command: `npx wrangler deploy`
@@ -179,10 +179,12 @@ Semua penyedia diuji dengan mock sahaja. **Belum diuji dengan akaun sebenar**; e
 
 ## Bahagian J: Import data sebenar (susunan penting)
 
-1. **Guru** (S-08 Import Guru): Excel dengan lajur No. IC, Nama, Daerah, Telefon, Email, Sekolah, Tarikh Mula Yuran, Status. Buat **pratonton** dahulu, betulkan ralat, kemudian import.
-2. **Kadar yuran** (S-17): tetapkan kadar bulanan/tahunan 2020 hingga 2027 dengan bendahari.
+Rekod lama dalam bentuk PDF: tukar dahulu dengan `alat/penukar-yuran/penukar-yuran.html` (lihat `docs/LANGKAH-MANUAL.md`). Satu Excel digunakan untuk kedua-dua import.
+
+1. **Kadar yuran** (S-17): tetapkan kadar bulanan/tahunan 2020 hingga 2027 dengan bendahari.
+2. **Guru** (S-08 Import Guru): No. IC, Nama, Daerah; pilihan Telefon, Emel, Status, Tahun Mula, Tahun Tamat. Buat **pratonton** dahulu, betulkan ralat, kemudian import.
 3. **Jana jadual** setiap tahun (S-17 > Jana). Selamat diulang; tidak menimpa status bayaran.
-4. **Bayaran lama** (S-18): Excel No. IC, Tahun, Bulan (kosong = tahunan), Jumlah (RM), Tarikh Bayar, Kaedah, Rujukan. Semak jumlah import sepadan dengan rekod bendahari (laporan Kutipan, kaedah Import).
+4. **Bayaran lama** (S-18): No. IC, Tahun, Bulan (kosong = tahunan), Jumlah (RM), Tarikh Bayar; pilihan Kaedah, Rujukan, Status Bayaran (Jelas/Separa). Lajur Sepadan mesti "Ya" bagi semua tahun.
 5. **Pengecualian** (S-09): tandakan bulan dikecualikan dengan catatan jika ada.
 6. **Akaun guru** (S-26 Urus Pengguna):
    - **Ada emel** (lajur Emel dalam fail import, atau diisi di profil guru oleh admin/Setiausaha): tekan **Jemput semua yang belum dijemput**. Setiap guru dapat emel dengan pautan (sah 7 hari, sekali guna) untuk memilih kata laluan sendiri.

@@ -412,7 +412,9 @@ tr.dipilih td { background: #F1F7F3; }
 .carta-lajur:hover i, .carta-lajur:focus-visible i { background: var(--primary-hover); }
 .carta-lajur:hover, .carta-lajur:focus-visible { background: rgba(27, 94, 67, .06); }
 .carta-x { display: flex; gap: 2px; margin-left: 56px; }
-.carta-x span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); padding-top: 4px; }
+.carta-x b { font-weight: inherit; }
+@media (max-width: 639px) { .carta-x b { display: none; } }
+.carta-x span { flex: 1 1 0; min-width: 0; text-align: center; font-size: 12px; color: var(--muted); padding-top: 4px; }
 .carta-tip { position: absolute; z-index: 4; transform: translate(-50%, -100%); background: var(--text); color: #fff; font-size: 13px; padding: 4px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
 .bar-senarai { display: grid; gap: var(--s3); margin: var(--s3) 0; }
 .bar-label { display: flex; justify-content: space-between; gap: var(--s3); font-size: 14px; }

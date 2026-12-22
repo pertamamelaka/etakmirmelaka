@@ -32,7 +32,7 @@ export function cartaLajur({ label, nilai, teks, tajuk }) {
     plot.append(b);
   });
   plot.append(tip);
-  return h('div', { class: 'carta' }, plot, h('div', { class: 'carta-x', 'aria-hidden': 'true' }, label.map((l) => h('span', {}, l.slice(0, 3)))));
+  return h('div', { class: 'carta' }, plot, h('div', { class: 'carta-x', 'aria-hidden': 'true' }, label.map((l) => h('span', {}, l[0], h('b', {}, l.slice(1, 3))))));
 }
 
 export function barMendatar(items, teks) {

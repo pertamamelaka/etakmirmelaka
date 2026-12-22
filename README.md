@@ -9,7 +9,8 @@ Dokumen rujukan: `docs/01-PRD.md` hingga `docs/06-IPD.md`.
 ```
 public/     PWA (index.html, setup.html, css/, js/, sw.js, manifest, ikon)
 src/        Worker: index.js (router), lib/ (sesi, crypto, Google, Bayarcash, Drive), routes/
-db/         schema.sql, seed.sql (jalankan di konsol D1)
+db/         schema.sql, seed.sql (jalankan di konsol D1); migrasi/ untuk pangkalan data sedia ada
+alat/       penukar PDF yuran lama ke Excel (luar talian)
 tests/      ujian (Node), pentest, mock Google OAuth/Drive + mock Bayarcash + mock emel, fixture data ujian
 ```
 
@@ -39,7 +40,7 @@ Admin pertama: buka `/setup`, masukkan `SETUP_TOKEN`, nama dan IC. Kata laluan s
 ## Ujian
 
 ```bash
-npm test               # reset DB tempatan, mula pelayan + mock, jalankan Fasa 0-9, Drive, Emel + pentest (414 ujian)
+npm test               # reset DB tempatan, mula pelayan + mock, jalankan Fasa 0-9, Drive, Emel, kewangan, migrasi + pentest (556 ujian)
 npm run test:pentest   # pentest sahaja (perlu data dari ujian fasa)
 ```
 
@@ -47,7 +48,7 @@ npm run test:pentest   # pentest sahaja (perlu data dari ujian fasa)
 
 ## Deploy
 
-Langkah penuh untuk bukan IT: `docs/DEPLOY.md`. Manual pengguna: `docs/MANUAL.md`.
+Tukar repo dan import data lama: `docs/LANGKAH-MANUAL.md`. Langkah penuh untuk bukan IT: `docs/DEPLOY.md`. Manual pengguna: `docs/MANUAL.md`.
 
 ## Status
 

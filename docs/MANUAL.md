@@ -28,10 +28,14 @@ Di skrin log masuk, tekan **Lupa kata laluan**, masukkan No. IC. Jika emel anda 
 ### Bayar yuran
 1. **Yuran** (Yuran Saya): kotak merah = belum bayar, kuning = menunggu pengesahan, hijau = dibayar, kelabu = dikecualikan.
 2. Pilih bulan (atau **Bayar tahunan** jika semua 12 bulan tahun itu belum dibayar). Jumlah di bawah dikira automatik.
+   **Bayar sebahagian**: isi jumlah yang anda mampu dalam kotak Bayar sebahagian. Wang menyelesaikan tahun paling lama dahulu, dan bakinya dipaparkan.
 3. **Bayar**, kemudian pilih:
    - **Online (FPX)**: isi email dan telefon, pilih bank, bayar. Kembali ke sistem; status dikemas kini sendiri. Jika tab tertutup, buka **Bayaran & Resit** > bayaran itu > **Semak status bayaran**.
    - **Slip**: pindahkan wang ke akaun persatuan (dipaparkan di skrin), ambil gambar/PDF resit bank, muat naik. Bendahari akan sahkan.
 4. Resit: **Bayaran & Resit** > pilih bayaran > **Resit** > Muat turun PDF.
+
+### Kewangan Persatuan
+Carta kutipan yuran dan penggunaan wang bagi keseluruhan persatuan. Rekod bayaran ahli lain tidak dipaparkan.
 
 ### Tuntutan
 1. **Tuntutan** > **+ Tuntutan baharu**. Pilih jenis; syarat dan dokumen diperlukan dipaparkan.
@@ -55,6 +59,9 @@ Bendahari juga guru: semua fungsi guru di atas tersedia.
 | Tugas | Skrin | Langkah |
 |-------|-------|---------|
 | Lulus slip | **Kelulusan Bayaran** | Buka slip, semak jumlah dan tarikh dalam penyata bank. **Lulus** (resit dijana automatik) atau **Tolak** dengan sebab. Anda tidak boleh meluluskan bayaran sendiri. |
+| Rekod tunai / potongan elaun | **Rekod Kutipan** | Pilih cara, tarikh dan tahun, tanda ahli, betulkan jumlah jika bayar sebahagian, **Semak dan rekod**. Resit dijana terus dan tidak boleh dibatalkan, jadi semak jumlah dahulu. |
+| Perbelanjaan | **Perbelanjaan** | **+ Rekod belanja**, lampirkan resit. Tersalah: **Batalkan** dengan sebab, kemudian rekod semula. Tuntutan ahli yang dibayar dikira sendiri; jangan rekod dua kali. |
+| Laporan kepada ahli | **Kewangan Persatuan** | **Semak draf**, tambah catatan, **Terbitkan**. Terbit semula apabila angka berubah. |
 | Semak bayaran online | **Callback Bayarcash** | Status "Tidak Sepadan" = jumlah berbeza atau bayaran berganda: semak di portal Bayarcash, buat pulangan wang jika perlu. |
 | Tuntutan | **Tuntutan** (tapis "Menunggu tindakan saya") | Peringkat **Sahkan**: semak status yuran pemohon (dipaparkan di skrin). Peringkat **Rekod bayaran**: selepas YDP lulus dan wang dipindahkan, isi tarikh dan rujukan transaksi. |
 | Laporan | **Laporan** | Kutipan (ikut tarikh/kaedah), tunggakan, resit. Eksport Excel/PDF. |
@@ -89,7 +96,8 @@ Dashboard memaparkan bilangan bayaran menunggu kelulusan, kutipan tahun/bulan in
 | Tugas | Skrin |
 |-------|-------|
 | Akaun & kod aktivasi, role, nyahaktif | **Urus Pengguna** (jana kod > eksport CSV > hantar melalui WhatsApp) |
-| Kadar yuran & jana jadual | **Kadar Yuran** |
+| Kadar yuran & jana jadual | **Kadar Yuran** (tahun yang sudah ada bayaran dikunci; perubahan perlu sebab) |
+| Cara bayaran, kategori perbelanjaan, minimum bayaran sebahagian | **Tetapan** |
 | Import bayaran lama | **Import Bayaran Lama** |
 | Kecualikan bulan yuran | **Jadual Yuran** > pilih guru > Kecualikan (wajib catatan) |
 | Sambung / uji / putus storan fail Google Drive | **Tetapan** > Storan fail |

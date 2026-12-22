@@ -237,6 +237,12 @@ Peraturan: Manual bermula 'Menunggu Kelulusan'. Bayarcash/BCL bermula 'Menunggu 
 ### `consents` (F-16)
 `id`, `user_id` FK, `versi_notis`, `jenis` (umum, kesihatan), `masa`.
 
+### Tambahan 12/2026 (migrasi 001)
+- `fee_dues.dibayar_sen`: jumlah sudah dibayar; status kekal `Belum Bayar` sehingga penuh. Baki = `jumlah_sen - dibayar_sen`.
+- `payment_items.jumlah_sen`: bahagian bayaran bagi setiap bulan. `payments.separa`, `payments.cara`.
+- `payment_methods`, `expense_categories`, `expenses`, `finance_reports`: lihat `db/schema.sql`.
+- Akses: `expenses` ditulis oleh Bendahari, dibaca pengurusan; `finance_reports` diterbitkan oleh Bendahari, dibaca semua ahli (agregat sahaja).
+
 ### Feature tanpa jadual sendiri
 
 F-13 (Laporan), F-14 (Dashboard) dan F-19 (peringatan WhatsApp) tidak mempunyai jadual sendiri: ia membaca daripada `members`, `fee_dues`, `payments`, `receipts`, `claims`, `complaints` dan `audit_log` mengikut peraturan akses seksyen 4 (laporan aduan hanya untuk role yang dibenarkan). F-17 (PWA) tiada data pelayan; hanya manifest dan service worker yang tidak menyimpan cache respons API atau data peribadi.
