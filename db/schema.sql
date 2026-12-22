@@ -112,7 +112,9 @@ CREATE TABLE IF NOT EXISTS payments (
   disemak_oleh TEXT,
   disemak_pada TEXT,
   sebab_tolak TEXT,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  separa INTEGER NOT NULL DEFAULT 0,  -- 1 = bayaran sebahagian (diperuntukkan ikut payment_items.jumlah_sen)
+  cara TEXT                           -- cara terperinci: Tunai, Potongan elaun, dll. (jadual payment_methods)
 );
 CREATE INDEX IF NOT EXISTS idx_pay_member ON payments(member_id);
 CREATE INDEX IF NOT EXISTS idx_pay_status ON payments(status);
@@ -129,6 +131,7 @@ CREATE TABLE IF NOT EXISTS fee_dues (
   cara_bayar TEXT CHECK (cara_bayar IS NULL OR cara_bayar IN ('Bulanan','Tahunan','Import')),
   tarikh_bayar TEXT,
   catatan TEXT,
+  dibayar_sen INTEGER NOT NULL DEFAULT 0,  -- wang sah yang diperuntukkan kepada bulan ini; baki = jumlah_sen - dibayar_sen
   UNIQUE (member_id, tahun, bulan)
 );
 CREATE INDEX IF NOT EXISTS idx_dues_status ON fee_dues(status);
@@ -139,8 +142,10 @@ CREATE TABLE IF NOT EXISTS payment_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   payment_id TEXT NOT NULL REFERENCES payments(id),
   due_id TEXT NOT NULL REFERENCES fee_dues(id),
+  jumlah_sen INTEGER NOT NULL DEFAULT 0,   -- bahagian bayaran untuk bulan ini
   UNIQUE (payment_id, due_id)
 );
+CREATE INDEX IF NOT EXISTS idx_items_due ON payment_items(due_id);
 
 CREATE TABLE IF NOT EXISTS counters (
   nama TEXT NOT NULL,
@@ -296,3 +301,46 @@ CREATE TABLE IF NOT EXISTS post_files (
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_post_files_post ON post_files(post_id);
+
+-- Cara bayaran yang direkod oleh Bendahari (boleh diurus Admin).
+CREATE TABLE IF NOT EXISTS payment_methods (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nama TEXT NOT NULL UNIQUE,
+  aktif INTEGER NOT NULL DEFAULT 1
+);
+
+-- Perbelanjaan persatuan. Tiada padam: rekod silap dibatalkan dengan sebab.
+CREATE TABLE IF NOT EXISTS expense_categories (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nama TEXT NOT NULL UNIQUE,
+  aktif INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS expenses (
+  id TEXT PRIMARY KEY,
+  no_belanja TEXT NOT NULL UNIQUE,
+  tarikh TEXT NOT NULL,
+  kategori_id INTEGER NOT NULL REFERENCES expense_categories(id),
+  perihal TEXT NOT NULL,
+  penerima TEXT,
+  jumlah_sen INTEGER NOT NULL CHECK (jumlah_sen > 0),
+  rujukan TEXT,
+  status TEXT NOT NULL DEFAULT 'Sah' CHECK (status IN ('Sah','Dibatalkan')),
+  sebab_batal TEXT,
+  dibatal_oleh TEXT,
+  dibatal_pada TEXT,
+  drive_file_id TEXT,
+  fail_nama TEXT,
+  fail_mime TEXT,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_expenses_tarikh ON expenses(tarikh);
+
+-- Laporan kewangan yang diterbitkan kepada ahli: angka agregat sahaja, tiada nama.
+CREATE TABLE IF NOT EXISTS finance_reports (
+  tahun INTEGER PRIMARY KEY CHECK (tahun BETWEEN 2020 AND 2100),
+  data_json TEXT NOT NULL,
+  catatan TEXT,
+  diterbit_oleh TEXT NOT NULL REFERENCES users(id),
+  diterbit_pada TEXT NOT NULL
+);

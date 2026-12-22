@@ -29,11 +29,15 @@ export async function renderTetapan(main, ctx) {
     h('div', { class: 'caption' }, 'Perenggan ringkas di halaman hadapan. Dipapar kepada orang awam.'));
   tentang.key = 'tentang_persatuan'; tentang.input = tentang.querySelector('textarea');
   fields.push(tentang);
+  const minAnsur = field({ label: 'Bayaran sebahagian minimum (RM)', name: 'min_separa', attrs: { inputmode: 'decimal', value: (Number(d.settings.min_separa_sen || 1000) / 100).toFixed(2) }, hint: 'Jumlah paling rendah ahli boleh bayar setiap kali. Bendahari yang merekod kutipan tidak terikat dengan had ini.' });
   const versiAsal = d.settings.versi_notis_privasi;
   const save = h('button', { class: 'btn btn-primary', type: 'submit' }, 'Simpan tetapan');
-  const form = h('form', { class: 'card', novalidate: true }, h('h2', {}, 'Maklumat persatuan'), alert, fields, h('h3', { class: 'mt' }, 'Add-on'), addons, h('div', { class: 'actions' }, save));
+  const form = h('form', { class: 'card', novalidate: true }, h('h2', {}, 'Maklumat persatuan'), alert, fields, minAnsur, h('h3', { class: 'mt' }, 'Add-on'), addons, h('div', { class: 'actions' }, save));
   form.addEventListener('submit', (e) => { e.preventDefault(); busy(save, async () => {
     const body = Object.fromEntries([...fields.map((f) => [f.key, f.input.value.trim()]), ...addons.map((a) => [a.key, a.val()])]);
+    const m = minAnsur.input.value.trim(); minAnsur.setError('');
+    if (!/^\d{1,4}(\.\d{1,2})?$/.test(m)) return minAnsur.setError('Masukkan jumlah dalam RM, cth 10 atau 10.00');
+    body.min_separa_sen = String(Math.round(Number(m) * 100));
     if (body.versi_notis_privasi !== versiAsal && !confirm('Tukar versi notis privasi? Semua pengguna perlu bersetuju semula pada log masuk seterusnya.')) return;
     try { await api('/settings', { method: 'PUT', body }); alert.show(''); toast('Tetapan disimpan.'); }
     catch (err) { alert.show(err.message); }
@@ -53,10 +57,27 @@ export async function renderTetapan(main, ctx) {
   renderEmel(emel, new URLSearchParams(location.hash.split('?')[1] || ''));
   const drive = h('section', { class: 'card mt' });
   renderDrive(drive, new URLSearchParams(location.hash.split('?')[1] || ''));
-  mount(main, h('h1', {}, 'Tetapan Sistem'), drive, emel, form,
+  mount(main, h('h1', {}, 'Tetapan Sistem'), drive, emel, form, kadSenarai('cara', 'Cara bayaran', 'Pilihan yang dilihat Bendahari semasa merekod kutipan.'), kadSenarai('kategori', 'Kategori perbelanjaan', 'Ahli nampak nama kategori ini dalam Kewangan Persatuan.'),
     h('section', { class: 'card mt' }, h('div', { class: 'page-head' }, h('h2', {}, 'Jenis tuntutan'), h('button', { class: 'btn btn-primary btn-sm', onclick: () => typeModal(null, loadTypes) }, '+ Jenis baharu')),
       h('p', { class: 'caption' }, 'Jenis yang sudah digunakan tidak boleh dipadam; nyahaktifkan sahaja. Kadar dan syarat ikut keputusan persatuan.'), list));
   loadTypes();
+}
+
+/** Senarai ringkas (cara bayaran, kategori belanja): tambah dan hidup/matikan. Tiada padam kerana rekod lama merujuknya. */
+function kadSenarai(jenis, tajuk, nota) {
+  const list = h('div', { class: 'chip-list' }); const alert = alertBox();
+  const nama = h('input', { class: 'input', maxlength: 40, placeholder: 'Nama baharu', 'aria-label': `${tajuk}: nama baharu` });
+  const add = h('button', { class: 'btn btn-secondary', type: 'submit' }, 'Tambah');
+  async function load() {
+    const d = await api('/senarai');
+    list.replaceChildren(...d[jenis].map((x) => { const b = h('button', { class: 'btn btn-ghost btn-sm' }, x.aktif ? 'Matikan' : 'Aktifkan');
+      b.addEventListener('click', () => busy(b, async () => { try { await api('/senarai/' + jenis, { method: 'POST', body: { id: x.id, aktif: !x.aktif } }); await load(); } catch (e) { alert.show(e.message); } }));
+      return h('div', { class: 'type-item card-sub' }, h('div', {}, h('strong', {}, x.nama), ' ', x.aktif ? null : badge('Tidak aktif')), b); }));
+  }
+  const f = h('form', { class: 'toolbar mt', novalidate: true }, nama, add);
+  f.addEventListener('submit', (e) => { e.preventDefault(); busy(add, async () => { alert.show(''); try { await api('/senarai/' + jenis, { method: 'POST', body: { nama: nama.value } }); nama.value = ''; await load(); } catch (err) { alert.show(err.message); } }); });
+  load().catch((e) => alert.show(e.message));
+  return h('section', { class: 'card mt' }, h('h2', {}, tajuk), h('p', { class: 'caption' }, nota), alert, list, f);
 }
 
 function typeModal(x, done) {

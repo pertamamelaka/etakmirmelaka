@@ -180,7 +180,7 @@ async function daerahMap(env) {
 
 /**
  * POST /api/members/import
- * { rows: [{ baris, nama, ic, daerah }], dry_run, batch_id?, nama_fail, selesai }
+ * { rows: [{ baris, nama, ic, daerah, emel?, telefon?, status?, tahun_mula?, tahun_tamat? }], dry_run, batch_id?, nama_fail, selesai }
  * Maks 100 baris setiap permintaan (had D1). dry_run = semakan sahaja (pratonton).
  */
 export async function importMembers(request, env) {
@@ -202,7 +202,20 @@ export async function importMembers(request, env) {
     if (!isValidIc(ic)) ralat.push('IC tidak sah (mesti 12 digit)');
     const daerah_id = dmap.get(daerahNama);
     if (!daerah_id) ralat.push(`Daerah tidak dikenali: "${String(r.daerah ?? '').slice(0, 40)}"`);
-    return { baris, nama, ic, daerah_id, email: em.value || null, ralat };
+    // Lajur pilihan: telefon, status, tahun mula dan tahun tamat keahlian.
+    let telRaw = noFormula(r.telefon).replace(/[\s-]/g, '').replace(/^\+?60(?=1)/, '0');
+    if (/^1\d{8,9}$/.test(telRaw)) telRaw = '0' + telRaw; // Excel membuang sifar di hadapan
+    const tel = normPhone(telRaw);
+    if (tel.error) ralat.push('No. telefon tidak sah');
+    const st = noFormula(r.status) || 'Aktif';
+    const status = STATUS.find((x) => x.toLowerCase() === st.toLowerCase());
+    if (!status) ralat.push(`Status mesti ${STATUS.join(', ')}`);
+    const thn = (v, label) => { const t = String(v ?? '').trim(); if (!t) return null; const n = Number(t); if (!Number.isInteger(n) || n < 1980 || n > 2100) { ralat.push(`${label} tidak sah`); return null; } return n; };
+    const mula = thn(r.tahun_mula, 'Tahun Mula'); const tamat = thn(r.tahun_tamat, 'Tahun Tamat');
+    if (status && status !== 'Aktif' && !tamat) ralat.push(`Tahun Tamat wajib bagi status ${status}`);
+    if (status === 'Aktif' && tamat) ralat.push('Tahun Tamat hanya untuk ahli yang tidak aktif');
+    if (mula && tamat && tamat < mula) ralat.push('Tahun Tamat sebelum Tahun Mula');
+    return { baris, nama, ic, daerah_id, email: em.value || null, tel: tel.value || null, status, mula: `${Math.max(mula || 2020, 2020)}-01-01`, tamat: tamat ? `${tamat}-12-31` : null, ralat };
   });
   // Pendua dalam kelompok ini
   const seen = new Map();
@@ -235,8 +248,8 @@ export async function importMembers(request, env) {
   }
   for (const c of valid) {
     stmts.push(env.DB.prepare(
-      'INSERT OR IGNORE INTO members (id, ic_no, nama, daerah_id, email, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)'
-    ).bind(crypto.randomUUID(), c.ic, c.nama, c.daerah_id, c.email, s.user_id, now, now));
+      'INSERT OR IGNORE INTO members (id, ic_no, nama, daerah_id, email, no_telefon, status, tarikh_mula_yuran, tarikh_status, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+    ).bind(crypto.randomUUID(), c.ic, c.nama, c.daerah_id, c.email, c.tel, c.status, c.mula, c.tamat, s.user_id, now, now));
   }
   stmts.push(env.DB.prepare(
     `UPDATE import_batches SET bil_baris = bil_baris + ?, bil_berjaya = bil_berjaya + ?, bil_ralat = bil_ralat + ?,

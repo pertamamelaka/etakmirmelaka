@@ -18,6 +18,7 @@ const KUNCI = {
   emel_hubungi: { max: 120, re: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   waktu_operasi: { max: 150 },
   tentang_persatuan: { max: 2000, baris: true },
+  min_separa_sen: { max: 6, re: /^\d{1,6}$/, lalai: '1000' }, // bayaran sebahagian minimum (sen)
   addon_semak_resit: { max: 1, re: /^[01]$/, lalai: '1' },
   addon_whatsapp: { max: 1, re: /^[01]$/, lalai: '1' },
 };

@@ -5,6 +5,7 @@ export const FILE_RULES = {
   slip: { mimes: ['image/jpeg', 'image/png', 'application/pdf'], max: 2 * 1024 * 1024 },
   lampiran_tuntutan: { mimes: ['image/jpeg', 'image/png', 'application/pdf'], max: 2 * 1024 * 1024 },
   lampiran_aduan: { mimes: ['image/jpeg', 'image/png', 'application/pdf'], max: 2 * 1024 * 1024 },
+  belanja: { mimes: ['image/jpeg', 'image/png', 'application/pdf'], max: 2 * 1024 * 1024 }, // resit perbelanjaan (jadual expenses)
   // Laman web ahli (jadual post_files, bukan files).
   gambar_laman: { mimes: ['image/jpeg', 'image/png'], max: 1024 * 1024 },
   lampiran_laman: { mimes: ['image/jpeg', 'image/png', 'application/pdf'], max: 2 * 1024 * 1024 },

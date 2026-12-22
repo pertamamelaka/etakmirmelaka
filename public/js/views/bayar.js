@@ -16,9 +16,10 @@ export async function renderBayar(main, ctx) {
   const area = h('div');
 
   const summary = h('section', { class: 'card' },
-    h('div', { class: 'caption' }, pilihan.skop === 'Tahunan' ? `Bayaran tahunan ${q.tahun}` : `${q.bil_bulan} bulan dipilih`),
+    h('div', { class: 'caption' }, pilihan.skop === 'Tahunan' ? `Bayaran tahunan ${q.tahun}` : pilihan.skop === 'Separa' ? 'Bayaran sebahagian' : `${q.bil_bulan} bulan dipilih`),
     h('div', { class: 'pay-total' }, rmText(q.jumlah_sen)),
-    h('p', { class: 'caption' }, 'Jumlah dikira oleh sistem berdasarkan kadar yang ditetapkan.'));
+    q.pecahan ? h('ul', { class: 'pecahan' }, q.pecahan.map((x) => h('li', {}, h('span', {}, `Yuran ${x.tahun}`), h('span', { class: 'num' }, rmText(x.jumlah_sen)), h('span', { class: 'caption' }, x.baki_sen ? `baki selepas ini ${rmText(x.baki_sen)}` : 'selesai')))) : null,
+    h('p', { class: 'caption' }, q.pecahan ? 'Wang dimasukkan ke tahun paling lama dahulu.' : 'Jumlah dikira oleh sistem berdasarkan kadar yang ditetapkan.'));
 
   const online = h('button', { class: 'btn btn-primary btn-main btn-block', disabled: !st.online_tersedia }, 'Bayar online (FPX / DuitNow)');
   const manual = h('button', { class: 'btn btn-secondary btn-main btn-block' }, 'Saya sudah bank-in / pindahan: muat naik slip');

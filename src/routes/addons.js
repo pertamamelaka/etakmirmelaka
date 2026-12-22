@@ -43,7 +43,7 @@ export async function waReminder(request, env, memberId) {
   const s = await requireAuth(request, env, ['admin', 'bendahari']);
   if (!(await addonOn(env, 'addon_whatsapp'))) throw notFound('Perkhidmatan tidak tersedia.');
   const m = await env.DB.prepare(
-    `SELECT m.nama, m.no_telefon, COUNT(d.id) AS bulan, COALESCE(SUM(d.jumlah_sen), 0) AS jumlah_sen
+    `SELECT m.nama, m.no_telefon, COUNT(d.id) AS bulan, COALESCE(SUM(d.jumlah_sen - d.dibayar_sen), 0) AS jumlah_sen
        FROM members m LEFT JOIN fee_dues d ON d.member_id = m.id AND d.status = 'Belum Bayar' AND (d.tahun * 100 + d.bulan) <= ?
       WHERE m.id = ? GROUP BY m.id`
   ).bind(myYm(), memberId).first();

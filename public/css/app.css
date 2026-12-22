@@ -389,3 +389,38 @@ code { font-size: .85em; background: var(--surface-2, #F1F4F2); padding: 1px 4px
 .auth-logo { width: 160px; height: auto; display: block; margin: 0 auto; }
 
 .small { font-size: 13px; }
+
+/* ---- Bayaran sebahagian ---- */
+.cell-partial { background: #FDF4E7 !important; color: var(--warning); font-weight: 700; }
+.cell-status { text-align: left !important; white-space: nowrap; }
+.baris-ansuran { display: flex; gap: var(--s3); align-items: flex-start; flex-wrap: wrap; }
+.baris-ansuran .field { flex: 1 1 240px; margin: 0; }
+.baris-ansuran .btn { margin-top: 28px; }
+@media (max-width: 639px) { .baris-ansuran .btn { margin-top: 0; width: 100%; } }
+.pecahan { list-style: none; margin: var(--s3) 0; padding: 0; }
+.pecahan li { display: flex; gap: var(--s3); justify-content: space-between; flex-wrap: wrap; padding: var(--s2) 0; border-top: 1px solid var(--border); }
+.jumlah-kutipan { width: 110px; }
+tr.dipilih td { background: #F1F7F3; }
+
+/* ---- Carta kewangan ---- */
+.carta { position: relative; margin: var(--s4) 0 var(--s2); }
+.carta-plot { position: relative; height: 200px; margin-left: 56px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--muted); }
+.carta-grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--border); pointer-events: none; }
+.carta-grid span { position: absolute; right: 100%; margin-right: var(--s2); transform: translateY(-50%); font-size: 12px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.carta-lajur { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; border: 0; background: none; padding: 0; cursor: default; }
+.carta-lajur i { display: block; width: min(24px, 80%); background: var(--primary); border-radius: 4px 4px 0 0; }
+.carta-lajur:hover i, .carta-lajur:focus-visible i { background: var(--primary-hover); }
+.carta-lajur:hover, .carta-lajur:focus-visible { background: rgba(27, 94, 67, .06); }
+.carta-x { display: flex; gap: 2px; margin-left: 56px; }
+.carta-x span { flex: 1; text-align: center; font-size: 12px; color: var(--muted); padding-top: 4px; }
+.carta-tip { position: absolute; z-index: 4; transform: translate(-50%, -100%); background: var(--text); color: #fff; font-size: 13px; padding: 4px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
+.bar-senarai { display: grid; gap: var(--s3); margin: var(--s3) 0; }
+.bar-label { display: flex; justify-content: space-between; gap: var(--s3); font-size: 14px; }
+.bar-senarai .bar i { display: block; height: 14px; min-width: 2px; background: var(--primary); border-radius: 0 4px 4px 0; }
+.bar-status { display: flex; gap: 2px; height: 18px; margin: var(--s3) 0 var(--s2); }
+.bar-status i { display: block; min-width: 3px; }
+.bar-status i:first-child { border-radius: 4px 0 0 4px; } .bar-status i:last-child { border-radius: 0 4px 4px 0; }
+.st-jelas { background: var(--success); } .st-sebahagian { background: var(--warning); } .st-belum { background: var(--danger); }
+.kunci { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: 14px; }
+.kunci i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; }
+.dua-lajur { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }

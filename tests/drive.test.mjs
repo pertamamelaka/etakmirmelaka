@@ -2,7 +2,7 @@
 // putus, penyulitan token, folder. Perlu mock-google.mjs di port 8790 dan .dev.vars dengan DRIVE_MOCK_URL.
 import { assert, ok, done, sql, seedUsers, loginAll, U, BASE, png1x1 } from './lib.mjs';
 
-const MOCK = 'http://127.0.0.1:8790';
+const MOCK = `http://127.0.0.1:${process.env.MOCK_PORT || 8790}`;
 seedUsers();
 const S = await loginAll();
 let r;
@@ -68,9 +68,10 @@ const rt = st.issued.filter((x) => x.email === 'persatuan@gmail.com' && !x.revok
 const enc = sql("SELECT nilai FROM settings WHERE kunci='drive_token_enc'")[0].nilai;
 assert.ok(enc.startsWith('v1.') && !enc.includes(rt) && !enc.includes(rt.slice(3, 15))); ok('refresh token disulitkan dalam D1 (bukan teks biasa)');
 r = await S.admin.get('/api/settings'); assert.ok(!JSON.stringify(r.data).includes('drive_token_enc') && !JSON.stringify(r.data).includes(enc.slice(0, 20))); ok('GET /api/settings tidak mendedahkan token');
-const gid = sql("SELECT id FROM files WHERE jenis='gambar' ORDER BY created_at LIMIT 1")[0].id;
+let gid = sql("SELECT id FROM files WHERE jenis='gambar' ORDER BY created_at LIMIT 1")[0].id;
 r = await S.admin.get(`/api/files/${gid}`); assert.equal(r.status, 200); ok('fail lama (akaun sama) masih boleh dibaca selepas sambung');
 r = await S.admin.post('/api/files', { jenis: 'gambar', kaitan_id: U.guru.member, data_base64: png1x1() }); assert.equal(r.status, 201);
+gid = r.data.file.id; // gambar baharu menggantikan gambar lama ahli yang sama
 const baru = sql(`SELECT drive_file_id FROM files WHERE id='${r.data.file.id}'`)[0].drive_file_id;
 st = await stats(); const fb = st.files.find((x) => x.id === baru);
 assert.equal(fb.folder, 'gambar'); assert.equal(fb.owner, 'persatuan@gmail.com'); ok('muat naik baharu guna token aplikasi, ke folder gambar');

@@ -2,7 +2,7 @@
 import { assert, ok, done, sql, esc, seedUsers, loginAll, Client, U, PW, BASE } from './lib.mjs';
 import { buildRequest, parseFrom, emailConfig } from '../src/lib/email.js';
 
-const MAIL = 'http://127.0.0.1:8792';
+const MAIL = `http://127.0.0.1:${process.env.MOCK_EMAIL_PORT || 8792}`;
 const outbox = async () => (await fetch(MAIL + '/_outbox')).json();
 const reset = () => fetch(MAIL + '/_reset', { method: 'POST' });
 const tunggu = async (fn, ms = 8000) => { const t = Date.now(); for (;;) { const r = await fn(); if (r) return r; if (Date.now() - t > ms) return null; await new Promise((x) => setTimeout(x, 150)); } };

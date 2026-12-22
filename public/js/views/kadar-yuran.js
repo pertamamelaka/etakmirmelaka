@@ -21,11 +21,13 @@ export async function renderKadarYuran(main, ctx) {
       save.addEventListener('click', () => busy(save, async () => {
         const ts = toSen(t.value), bs = toSen(b.value);
         if (Number.isNaN(ts) || Number.isNaN(bs)) return toast('Masukkan jumlah dalam RM, cth 60 atau 5.00', 'error');
-        if (r.aktif && bs !== r.kadar_bulanan_sen) {
+        if (r.aktif && !r.dikunci && bs !== r.kadar_bulanan_sen) {
           const ok = await confirmBox(`Jadual ${r.tahun} sudah dijana. Kadar bulanan baharu akan dikenakan pada semua bulan yang belum dibayar. Bulan yang sudah dibayar atau menunggu pengesahan tidak berubah.`);
           if (!ok) return;
         }
-        try { await api(`/fee-rates/${r.tahun}`, { method: 'PUT', body: { kadar_tahunan_sen: ts, kadar_bulanan_sen: bs } }); toast(`Kadar ${r.tahun} disimpan.`); load(); }
+        let sebab;
+        if (r.dikunci && (ts !== r.kadar_tahunan_sen || bs !== r.kadar_bulanan_sen)) { sebab = await mintaSebab(r.tahun); if (!sebab) return; }
+        try { await api(`/fee-rates/${r.tahun}`, { method: 'PUT', body: { kadar_tahunan_sen: ts, kadar_bulanan_sen: bs, sebab } }); toast(`Kadar ${r.tahun} disimpan.`); load(); }
         catch (e) { toast(e.message, 'error'); }
       }));
       jana.addEventListener('click', () => busy(jana, async () => {
@@ -36,10 +38,21 @@ export async function renderKadarYuran(main, ctx) {
         h('td', { 'data-label': 'Tahun' }, h('strong', {}, r.tahun)),
         h('td', { 'data-label': 'Tahunan (RM)' }, admin ? t : rmText(r.kadar_tahunan_sen)),
         h('td', { 'data-label': 'Bulanan (RM)' }, admin ? b : rmText(r.kadar_bulanan_sen)),
-        h('td', { 'data-label': 'Jadual' }, r.aktif ? badge(`Dijana · ${r.bil_guru} guru`, 'success') : badge('Belum dijana', 'warning')),
+        h('td', { 'data-label': 'Jadual' }, r.aktif ? badge(`Dijana · ${r.bil_guru} guru`, 'success') : badge('Belum dijana', 'warning'), r.dikunci ? [' ', badge('Dikunci', 'info')] : null),
         h('td', { 'data-label': 'Kemas kini' }, h('span', { class: 'caption' }, fmtDate(r.updated_at, true))),
         admin ? h('td', { 'data-label': 'Tindakan' }, h('div', { class: 'toolbar', style: 'margin:0' }, save, jana)) : null);
     }));
+  }
+  function mintaSebab(tahun) {
+    return new Promise((res) => {
+      const ta = h('textarea', { class: 'input', rows: 3, maxlength: 200, id: 'sebab-kadar' });
+      const al = alertBox();
+      modal({ title: `Ubah kadar ${tahun}`, onClose: () => res(null), body: h('div', {}, al,
+        h('p', {}, `Sudah ada bayaran bagi ${tahun}, jadi kadarnya dikunci. Kadar baharu dikenakan pada bulan yang belum dibayar. Bulan yang sudah dibayar dan ahli yang sedang membayar secara ansuran tidak berubah.`),
+        h('div', { class: 'field' }, h('label', { for: 'sebab-kadar' }, 'Sebab perubahan (direkod dalam audit)'), ta)), actions: [
+        { label: 'Batal', onClick: (c) => c() },
+        { label: 'Ubah kadar', class: 'btn-primary', onClick: (c) => { const v = ta.value.trim(); if (v.length < 5) return al.show('Tulis sebab sekurang-kurangnya 5 aksara.'); res(v); c(); } }] });
+    });
   }
   function confirmBox(msg) {
     return new Promise((res) => modal({ title: 'Sahkan', body: h('p', {}, msg), onClose: () => res(false), actions: [

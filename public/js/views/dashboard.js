@@ -4,18 +4,21 @@ import { api } from '../api.js';
 import { menuFor } from '../nav.js';
 import { icon } from '../icons.js';
 import { installBanner } from '../pwa.js';
+import { ringkasKewangan } from './kewangan.js';
 import { rmText } from './kadar-yuran.js';
 
 export async function renderDashboard(main, ctx) {
   const u = ctx.state.user;
   const cards = h('div', { class: 'cards' }, h('div', { class: 'card skeleton' }), h('div', { class: 'card skeleton' }));
   const notes = h('div');
+  const kew = h('div');
+  ringkasKewangan(kew);
   const shortcuts = menuFor(u).filter((m) => m.key && m.key !== 'akaun');
   main.append(
     installBanner() || "",
     h('h1', {}, `Assalamualaikum, ${u.nama}`),
     h('p', { class: 'muted' }, `Anda log masuk sebagai ${ROLE_LABEL[u.role]}.`),
-    notes, cards,
+    notes, cards, kew,
     h('h2', { class: 'mt' }, 'Pintasan'),
     h('div', { class: 'shortcut-grid' }, shortcuts.map((m) => h('a', { class: 'shortcut', href: '#/' + m.key }, icon(m.icon, 22), h('span', {}, m.label)))),
   );

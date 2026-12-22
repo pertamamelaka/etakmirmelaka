@@ -3,7 +3,7 @@
 import { assert, ok, done, sql, seedUsers, loginAll, Client, U, BASE } from './lib.mjs';
 import { buildMime } from '../src/lib/gmail.js';
 
-const MOCK = 'http://127.0.0.1:8790';
+const MOCK = `http://127.0.0.1:${process.env.MOCK_PORT || 8790}`;
 const box = async () => (await fetch(MOCK + '/_gmail_outbox')).json();
 const reset = () => fetch(MOCK + '/_gmail_reset', { method: 'POST' });
 const tunggu = async (fn, ms = 8000) => { const t = Date.now(); for (;;) { const r = await fn(); if (r) return r; if (Date.now() - t > ms) return null; await new Promise((x) => setTimeout(x, 150)); } };

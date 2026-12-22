@@ -21,10 +21,11 @@ r = await S.admin.post('/api/fee-rates/2024/jana', {}); assert.equal(r.status, 2
 const n2024 = sql('SELECT COUNT(*) AS n FROM fee_dues WHERE tahun = 2024')[0].n; assert.ok(n2024 >= nMem * 12); assert.equal(r.data.baris_baharu, n2024);
 ok(`jana 2024: ${n2024} baris (${r.data.bil_guru} guru x bulan dalam tempoh)`);
 const [one] = sql(`SELECT id FROM fee_dues WHERE member_id='${U.guru.member}' AND tahun=2024 AND bulan=1`);
-sql(`UPDATE fee_dues SET status='Dibayar', cara_bayar='Import' WHERE id='${one.id}'`);
+sql(`UPDATE fee_dues SET status='Dibayar', dibayar_sen=jumlah_sen, cara_bayar='Import' WHERE id='${one.id}'`);
 r = await S.admin.post('/api/fee-rates/2024/jana', {}); assert.equal(r.data.baris_baharu, 0);
 assert.equal(sql(`SELECT status FROM fee_dues WHERE id='${one.id}'`)[0].status, 'Dibayar'); ok('jana semula idempotent: 0 baris baharu, status Dibayar tidak ditimpa');
-r = await S.admin.put('/api/fee-rates/2024', { kadar_tahunan_sen: 6000, kadar_bulanan_sen: 600 });
+r = await S.admin.put('/api/fee-rates/2024', { kadar_tahunan_sen: 6000, kadar_bulanan_sen: 600 }); assert.equal(r.status, 409); assert.equal(r.data.kod, 'KADAR_DIKUNCI'); ok('kadar tahun yang sudah ada bayaran dikunci tanpa sebab (409)');
+r = await S.admin.put('/api/fee-rates/2024', { kadar_tahunan_sen: 6000, kadar_bulanan_sen: 600, sebab: 'Keputusan mesyuarat agung' }); assert.equal(r.status, 200);
 const amt = Object.fromEntries(sql(`SELECT status, MIN(jumlah_sen) AS a, MAX(jumlah_sen) AS b FROM fee_dues WHERE tahun=2024 GROUP BY status`).map((x) => [x.status, x]));
 assert.equal(amt['Belum Bayar'].a, 600); assert.equal(amt.Dibayar.a, 500); ok('ubah kadar: bulan Belum Bayar dikemas kini, bulan Dibayar kekal');
 for (let y = 2020; y <= Y; y++) if (y !== 2024) await S.admin.post(`/api/fee-rates/${y}/jana`, {});
@@ -61,7 +62,7 @@ r = await S.guru.post('/api/dues/quote', { skop: 'Bulanan', due_ids: ids24 }); a
 r = await S.admin.post('/api/dues/kecuali', { due_ids: ids24, kecuali: false }); assert.equal(r.data.berubah, 3); ok('batal pengecualian');
 
 console.log('Fasa 3: Import bayaran lama S-18 (3.5)');
-sql(`UPDATE fee_dues SET status='Belum Bayar', cara_bayar=NULL WHERE id='${one.id}'`);
+sql(`UPDATE fee_dues SET status='Belum Bayar', dibayar_sen=0, cara_bayar=NULL WHERE id='${one.id}'`);
 const rows = [
   { baris: 2, ic: U.guru.ic, tahun: 2021, bulan: '', jumlah: '50.00', tarikh_bayar: '15/03/2021', kaedah: 'Tunai', rujukan: 'R001' },
   { baris: 3, ic: U.guru.ic, tahun: 2022, bulan: 1, jumlah: 5, tarikh_bayar: '2022-01-10' },

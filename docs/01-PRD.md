@@ -106,7 +106,7 @@ Andaian ini dibuat kerana maklumat belum diberi. Sila betulkan jika salah.
 12. Bahasa antara muka: Bahasa Melayu sepenuhnya.
 13. Fail (gambar dan slip) disimpan dalam Google Drive akaun persatuan melalui Apps Script, dan dipaparkan melalui sistem (bukan pautan Drive awam).
 14. Bilangan guru lebih kurang 300; pertumbuhan perlahan.
-15. Tempoh simpanan: rekod kewangan 7 tahun selepas keahlian tamat (perlu disahkan dengan peraturan persatuan/ROS).
+15. Tempoh simpanan: rekod kewangan 10 tahun (keputusan persatuan 12/2026; asal 7 tahun) (perlu disahkan dengan peraturan persatuan/ROS).
 16. Bayarcash mewajibkan email pembayar yang sah dan nombor telefon untuk e-wallet/DuitNow, jadi skrin bayaran meminta email (diisi awal daripada profil jika ada) dan telefon. Jumlah satu transaksi mestilah antara RM1.00 dan RM30,000.00 (minimum berbeza ikut saluran, perlu disahkan).
 
 ## 9. Soalan Terbuka

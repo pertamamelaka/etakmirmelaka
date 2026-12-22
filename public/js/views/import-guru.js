@@ -25,10 +25,14 @@ function findCol(header, names) {
 export async function parseSheet(file, cols) {
   await loadXlsx();
   const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, blankrows: false, defval: '' });
   const wajib = cols.filter((c) => !c.optional);
-  let hi = rows.findIndex((r) => wajib.every((c) => findCol(r, c.names) >= 0));
+  // Templat ada beberapa helaian (Panduan, Ahli, Bayaran...): guna helaian pertama yang ada semua lajur wajib.
+  let rows = []; let hi = -1;
+  for (const nama of wb.SheetNames) {
+    rows = window.XLSX.utils.sheet_to_json(wb.Sheets[nama], { header: 1, raw: true, blankrows: true, defval: '' });
+    hi = rows.findIndex((r) => wajib.every((c) => findCol(r, c.names) >= 0));
+    if (hi >= 0) break;
+  }
   if (hi < 0) throw new Error(`Lajur wajib tidak dijumpai. Pastikan baris tajuk mengandungi: ${wajib.map((c) => c.label).join(', ')}.`);
   const idx = cols.map((c) => findCol(rows[hi], c.names));
   const out = [];
@@ -47,6 +51,10 @@ const COLS = [
   { key: 'ic', label: 'No. IC', names: ['noic', 'ic', 'nokp', 'nokadpengenalan', 'nombokp'], conv: cellIc },
   { key: 'daerah', label: 'Daerah', names: ['daerah'] },
   { key: 'emel', label: 'Emel (pilihan)', names: ['emel', 'email', 'emailguru', 'alamatemel'], optional: true },
+  { key: 'telefon', label: 'Telefon', names: ['telefon', 'notelefon', 'notel', 'nohp'], optional: true },
+  { key: 'status', label: 'Status', names: ['status', 'statusahli'], optional: true },
+  { key: 'tahun_mula', label: 'Tahun Mula', names: ['tahunmula'], optional: true },
+  { key: 'tahun_tamat', label: 'Tahun Tamat', names: ['tahuntamat'], optional: true },
 ];
 
 export async function renderImportGuru(main) {
@@ -67,6 +75,7 @@ export async function renderImportGuru(main) {
       fileName = f.name;
       rows = await parseSheet(f, COLS);
       if (!rows.length) throw new Error('Tiada baris data dalam fail.');
+      if (rows.every((r) => !r.ic)) throw new Error('Lajur No. IC kosong. Isi nombor IC, simpan fail, kemudian cuba lagi.');
       if (rows.length > 5000) throw new Error('Terlalu banyak baris (maks 5000 setiap fail).');
       let sah = 0; const ralat = []; let pratonton = null;
       for (let i = 0; i < rows.length; i += CHUNK) {
@@ -116,6 +125,7 @@ export async function renderImportGuru(main) {
     result.replaceChildren(h('section', { class: 'card mt' }, h('h2', {}, 'Import selesai'),
       h('p', {}, `${berjaya} guru ditambah. ${ralat.length} baris dilangkau.`),
       h('p', {}, h('a', { href: '#/guru' }, 'Lihat senarai guru'), ' · ', h('a', { href: '#/pengguna' }, 'Jana kod aktivasi')),
+      h('div', { class: 'alert alert-info' }, 'Langkah seterusnya: minta Admin tekan Jana semula bagi setiap tahun di Kadar Yuran supaya ahli baharu mendapat jadual yuran.'),
       ralat.length ? [errCsv(ralat), errTable(ralat)] : null));
     loadHistory();
   }
@@ -131,13 +141,13 @@ export async function renderImportGuru(main) {
   }
 
   const template = h('button', { class: 'btn btn-ghost btn-sm' }, 'Muat turun templat (CSV)');
-  template.addEventListener('click', () => downloadCsv('templat-guru.csv', [['Nama', 'No. IC', 'Daerah', 'Emel'], ['AHMAD BIN ALI', '800101045001', 'Melaka Tengah', 'ahmad@contoh.my']]));
+  template.addEventListener('click', () => downloadCsv('templat-guru.csv', [['Nama', 'No. IC', 'Daerah', 'Telefon', 'Emel', 'Status', 'Tahun Mula', 'Tahun Tamat'], ['AHMAD BIN ALI', '800101045001', 'Melaka Tengah', '0123456789', 'ahmad@contoh.my', 'Aktif', '2020', '']]));
 
   mount(main,
     h('h1', {}, 'Import Guru'),
     h('section', { class: 'card' },
       h('p', {}, 'Fail Excel (.xlsx) atau CSV dengan lajur ', h('strong', {}, 'Nama'), ', ', h('strong', {}, 'No. IC'), ' dan ', h('strong', {}, 'Daerah'), ' (Melaka Tengah, Alor Gajah, Jasin). Lajur ', h('strong', {}, 'Emel'), ' pilihan tetapi disyorkan: guru yang ada emel boleh dijemput dan menetapkan semula kata laluan sendiri.'),
-      h('p', { class: 'caption' }, 'Langkah 1: semak (tiada data disimpan). Langkah 2: import. Medan lain (telefon, sekolah) boleh dilengkapkan kemudian dalam profil guru.'),
+      h('p', { class: 'caption' }, 'Langkah 1: semak (tiada data disimpan). Langkah 2: import. Lajur pilihan lain: Telefon, Status (Aktif, Berhenti, Pencen, Meninggal Dunia), Tahun Mula dan Tahun Tamat. Tahun Tamat wajib bagi ahli yang tidak aktif; tunggakan mereka sehingga tahun itu kekal dalam rekod.'),
       template, alert,
       h('div', { class: 'toolbar mt' }, input, semak)),
     result, history);

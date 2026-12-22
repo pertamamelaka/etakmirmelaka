@@ -23,13 +23,13 @@ export async function createManual(request, env) {
   const f = await uploadToDrive(env, 'slip', b.slip);
   const id = crypto.randomUUID();
   const rujukan = await nextRef(env, 'bayaran', 'PY', 6);
-  const p = { id, rujukan, member_id: s.member_id, kaedah: 'Manual', skop: q.skop, tahun: q.tahun, jumlah_sen: q.jumlah_sen, status: 'Menunggu Kelulusan',
+  const p = { id, rujukan, member_id: s.member_id, kaedah: 'Manual', cara: 'Pindahan bank', skop: q.skop, tahun: q.tahun, jumlah_sen: q.jumlah_sen, status: 'Menunggu Kelulusan',
     slip_file_id: f.id, tarikh_bayar: tarikh, catatan_guru: noFormula(b.catatan).slice(0, 300) || null, created_at: nowIso() };
   try {
     await env.DB.batch([
-      ...createPaymentStmts(env, p, q.due_ids),
+      ...createPaymentStmts(env, p, q),
       fileInsertStmt(env, f, id, s.user_id),
-      auditStmt(env, { user_id: s.user_id, tindakan: 'HANTAR_SLIP', entiti: 'payments', entiti_id: id, ringkasan: `${rujukan} ${q.skop} ${q.due_ids.length} bulan RM${(q.jumlah_sen / 100).toFixed(2)}`, ip: s.ip }),
+      auditStmt(env, { user_id: s.user_id, tindakan: 'HANTAR_SLIP', entiti: 'payments', entiti_id: id, ringkasan: `${rujukan} ${q.separa ? 'Sebahagian' : q.skop} ${q.items.length} bulan RM${(q.jumlah_sen / 100).toFixed(2)}`, ip: s.ip }),
     ]);
   } catch (e) {
     await discardDrive(env, f);
@@ -39,7 +39,7 @@ export async function createManual(request, env) {
   return json({ ok: true, id, rujukan, jumlah_sen: q.jumlah_sen }, 201);
 }
 
-const LIST_SELECT = `SELECT p.id, p.rujukan, p.member_id, p.kaedah, p.skop, p.tahun, p.jumlah_sen, p.status, p.tarikh_bayar, p.created_at,
+const LIST_SELECT = `SELECT p.id, p.rujukan, p.member_id, p.kaedah, p.cara, p.separa, p.skop, p.tahun, p.jumlah_sen, p.status, p.tarikh_bayar, p.created_at,
     p.sebab_tolak, p.disemak_pada, m.nama, m.ic_no, d.nama AS daerah, r.no_resit,
     (SELECT COUNT(*) FROM payment_items i WHERE i.payment_id = p.id) AS bil_bulan
   FROM payments p JOIN members m ON m.id = p.member_id JOIN daerah d ON d.id = m.daerah_id LEFT JOIN receipts r ON r.payment_id = p.id`;
@@ -86,7 +86,7 @@ export async function getPayment(request, env, id) {
   const s = await requireAuth(request, env);
   const p = await loadPayment(env, s, id);
   const [items, extra] = await env.DB.batch([
-    env.DB.prepare('SELECT d.tahun, d.bulan, d.jumlah_sen, d.status FROM payment_items i JOIN fee_dues d ON d.id = i.due_id WHERE i.payment_id = ? ORDER BY d.tahun, d.bulan').bind(id),
+    env.DB.prepare('SELECT d.tahun, d.bulan, i.jumlah_sen, d.status FROM payment_items i JOIN fee_dues d ON d.id = i.due_id WHERE i.payment_id = ? ORDER BY d.tahun, d.bulan').bind(id),
     env.DB.prepare(`SELECT p.slip_file_id, p.catatan_guru, p.payer_email, p.gateway_order_no, u.nama_paparan AS disemak_oleh_nama, r.tarikh_resit, r.kod_semakan
        FROM payments p LEFT JOIN users u ON u.id = p.disemak_oleh LEFT JOIN receipts r ON r.payment_id = p.id WHERE p.id = ?`).bind(id),
   ]);
@@ -132,7 +132,7 @@ export async function getReceipt(request, env, id) {
   const p = await loadPayment(env, s, id);
   const [rc, items, settings] = await env.DB.batch([
     env.DB.prepare('SELECT r.*, u.nama_paparan AS pengeluar FROM receipts r LEFT JOIN users u ON u.id = r.dikeluarkan_oleh WHERE r.payment_id = ?').bind(id),
-    env.DB.prepare('SELECT d.tahun, d.bulan, d.jumlah_sen FROM payment_items i JOIN fee_dues d ON d.id = i.due_id WHERE i.payment_id = ? ORDER BY d.tahun, d.bulan').bind(id),
+    env.DB.prepare('SELECT d.tahun, d.bulan, i.jumlah_sen FROM payment_items i JOIN fee_dues d ON d.id = i.due_id WHERE i.payment_id = ? ORDER BY d.tahun, d.bulan').bind(id),
     env.DB.prepare("SELECT kunci, nilai FROM settings WHERE kunci IN ('nama_persatuan','no_pendaftaran','alamat','nota_resit')"),
   ]);
   const r = rc.results[0];
@@ -141,7 +141,7 @@ export async function getReceipt(request, env, id) {
   return json({ ok: true, resit: {
     no_resit: r.no_resit, tarikh_resit: r.tarikh_resit, jumlah_sen: r.jumlah_sen, kod_semakan: r.kod_semakan,
     dikeluarkan_oleh: r.dikeluarkan_oleh === 'SISTEM' ? 'Sistem (bayaran online)' : r.pengeluar,
-    rujukan: p.rujukan, kaedah: p.kaedah, skop: p.skop, tarikh_bayar: p.tarikh_bayar, nama: p.nama, ic_no: maskIc(p.ic_no), daerah: p.daerah,
+    rujukan: p.rujukan, kaedah: p.kaedah, cara: p.cara, separa: p.separa, skop: p.skop, tarikh_bayar: p.tarikh_bayar, nama: p.nama, ic_no: maskIc(p.ic_no), daerah: p.daerah,
     items: items.results, persatuan: Object.fromEntries(settings.results.map((x) => [x.kunci, x.nilai])),
   } });
 }
@@ -149,7 +149,7 @@ export async function getReceipt(request, env, id) {
 /** Tetapan umum untuk paparan (nama persatuan, maklumat bank untuk pindahan manual). */
 export async function publicSettings(request, env) {
   await requireAuth(request, env);
-  const r = await env.DB.prepare("SELECT kunci, nilai FROM settings WHERE kunci IN ('nama_persatuan','no_pendaftaran','alamat','maklumat_bank','gateway')").all();
+  const r = await env.DB.prepare("SELECT kunci, nilai FROM settings WHERE kunci IN ('nama_persatuan','no_pendaftaran','alamat','maklumat_bank','gateway','min_separa_sen')").all();
   const st = Object.fromEntries(r.results.map((x) => [x.kunci, x.nilai]));
   st.online_tersedia = bayarcashReady(env);
   return json({ ok: true, settings: st });

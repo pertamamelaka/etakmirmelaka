@@ -26,7 +26,7 @@ async function up(jenis, buf, nama, headers = H) {
 console.log('Fasa 0');
 {
   const r = await fetch(`${BASE}/api/health`); const b = await r.json();
-  assert.equal(r.status, 200); assert.equal(b.status, 'OK'); assert.equal(b.jadual, 24); ok('/api/health OK, 24 jadual (termasuk posts, post_files)');
+  assert.equal(r.status, 200); assert.equal(b.status, 'OK'); assert.equal(b.jadual, 28); assert.equal(b.skema, 'ok'); ok('/api/health OK, 28 jadual, skema terkini');
   for (const h of ['content-security-policy', 'x-content-type-options', 'referrer-policy', 'x-frame-options'])
     assert.ok(r.headers.get(h), h);
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/); ok('header keselamatan pada API');

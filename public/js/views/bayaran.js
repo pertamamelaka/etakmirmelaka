@@ -14,6 +14,14 @@ export function monthsText(items) {
   return Object.entries(by).map(([y, ms]) => (ms.length === 12 ? `${y} (setahun)` : `${y}: ${ms.map((m) => BULAN[m - 1]).join(', ')}`)).join(' · ');
 }
 
+/** Butiran bayaran sebahagian: jumlah ikut tahun. */
+export function pecahanText(items) {
+  const by = {}; for (const i of items) by[i.tahun] = (by[i.tahun] || 0) + i.jumlah_sen;
+  return Object.entries(by).map(([y, s]) => `${y}: ${rmText(s)}`).join(' · ');
+}
+export const tempohText = (p, items) => (p.separa ? `Bayaran sebahagian (${pecahanText(items)})` : monthsText(items));
+export const caraText = (p) => (p.kaedah === 'Bayarcash' ? 'Online (FPX)' : p.cara || (p.kaedah === 'Manual' ? 'Pindahan / bank-in' : p.kaedah));
+
 export async function renderBayaran(main, ctx, params = []) {
   if (params[0]) return renderDetail(main, ctx, params[0], 'bayaran');
   return renderList(main, ctx, { title: 'Bayaran & Resit' });
@@ -50,8 +58,8 @@ async function renderList(main, ctx, { title, fixedStatus }) {
         h('td', { 'data-label': 'Tarikh' }, fmtDate(x.created_at)),
         h('td', { 'data-label': 'Rujukan' }, h('a', { href: `#/${base}/${x.id}` }, x.rujukan), x.no_resit ? h('div', { class: 'caption' }, x.no_resit) : null),
         urus ? h('td', { 'data-label': 'Guru' }, x.nama, h('div', { class: 'caption' }, x.daerah)) : null,
-        h('td', { 'data-label': 'Kaedah' }, x.kaedah === 'Bayarcash' ? 'Online' : x.kaedah),
-        h('td', { 'data-label': 'Skop' }, x.skop === 'Tahunan' ? `Tahunan ${x.tahun}` : `${x.bil_bulan} bulan`),
+        h('td', { 'data-label': 'Kaedah' }, x.kaedah === 'Bayarcash' ? 'Online' : x.cara || x.kaedah),
+        h('td', { 'data-label': 'Skop' }, x.separa ? `Sebahagian${x.tahun ? ' ' + x.tahun : ''}` : x.skop === 'Tahunan' ? `Tahunan ${x.tahun}` : `${x.bil_bulan} bulan`),
         h('td', { 'data-label': 'Jumlah', class: 'num' }, rmText(x.jumlah_sen)),
         h('td', { 'data-label': 'Status' }, payBadge(x.status)))));
       const pages = Math.max(1, Math.ceil(d.total / d.per_page));
@@ -77,8 +85,8 @@ async function renderDetail(main, ctx, id, base) {
   const p = d.payment;
   const reload = () => { main.replaceChildren(); renderDetail(main, ctx, id, base); };
   const rows = [
-    ['Rujukan', p.rujukan], ['Guru', `${p.nama} (${p.ic_no})`], ['Daerah', p.daerah], ['Kaedah', p.kaedah === 'Bayarcash' ? 'Online (Bayarcash)' : p.kaedah],
-    ['Tempoh', monthsText(d.items)], ['Jumlah', h('strong', {}, rmText(p.jumlah_sen))], ['Tarikh bayar', fmtDate(p.tarikh_bayar)],
+    ['Rujukan', p.rujukan], ['Guru', `${p.nama} (${p.ic_no})`], ['Daerah', p.daerah], ['Kaedah', p.kaedah === 'Bayarcash' ? 'Online (Bayarcash)' : p.cara ? `${p.cara} (${p.kaedah})` : p.kaedah],
+    ['Tempoh', tempohText(p, d.items)], ['Jumlah', h('strong', {}, rmText(p.jumlah_sen))], ['Tarikh bayar', fmtDate(p.tarikh_bayar)],
     ['Dihantar', fmtDate(p.created_at, true)], ['Status', payBadge(p.status)],
     p.catatan_guru ? ['Catatan', p.catatan_guru] : null,
     p.disemak_oleh_nama ? ['Diproses oleh', `${p.disemak_oleh_nama} · ${fmtDate(p.disemak_pada, true)}`] : null,

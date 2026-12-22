@@ -89,7 +89,7 @@ Aliran fail: pelayar mampatkan gambar (maks sisi panjang 1280px, JPEG, sasaran k
 | Lampiran tuntutan (sijil kematian, surat hospital) | Menilai tuntutan. Surat hospital ialah maklumat kesihatan (data sensitif) | Guru sendiri, Setiausaha, Bendahari, YDP, hanya sepanjang tuntutan |
 | Aduan | Rekod aduan | YDP, Setiausaha, Admin; pengadu (tajuk/status sendiri) |
 
-Perkara yang perlu ada: notis privasi dan persetujuan (F-16), persetujuan jelas untuk data kesihatan, tempoh simpanan (kewangan 7 tahun, perlu disahkan; lampiran tuntutan dipadam atau diarkib selepas tuntutan selesai mengikut dasar persatuan), hak guru untuk betulkan data, pelantikan pegawai untuk urus pelanggaran data dan prosedur makluman jika berlaku kebocoran. Perlu disahkan sama ada persatuan memerlukan DPO atau pendaftaran pengguna data (rujuk PDPA dan pindaan 2024). Data diproses oleh Cloudflare dan Google yang mungkin berada di luar Malaysia; ini dinyatakan dalam notis privasi.
+Perkara yang perlu ada: notis privasi dan persetujuan (F-16), persetujuan jelas untuk data kesihatan, tempoh simpanan (kewangan 10 tahun; lampiran tuntutan dipadam atau diarkib selepas tuntutan selesai mengikut dasar persatuan), hak guru untuk betulkan data, pelantikan pegawai untuk urus pelanggaran data dan prosedur makluman jika berlaku kebocoran. Perlu disahkan sama ada persatuan memerlukan DPO atau pendaftaran pengguna data (rujuk PDPA dan pindaan 2024). Data diproses oleh Cloudflare dan Google yang mungkin berada di luar Malaysia; ini dinyatakan dalam notis privasi.
 
 ## 7. Had & Kuota Platform
 

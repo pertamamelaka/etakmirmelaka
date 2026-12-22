@@ -7,7 +7,7 @@ const Y0 = 2025;
 for (const y of [2023, Y0]) { await S.admin.put(`/api/fee-rates/${y}`, { kadar_tahunan_sen: 5000, kadar_bulanan_sen: 500 }); await S.admin.post(`/api/fee-rates/${y}/jana`, {}); }
 const mids = `'${U.guru.member}','${U.guru2.member}','${U.bendahari.member}'`;
 sql(`DELETE FROM receipts WHERE payment_id IN (SELECT id FROM payments WHERE member_id IN (${mids}));
-     UPDATE fee_dues SET status='Belum Bayar', payment_id=NULL, cara_bayar=NULL, tarikh_bayar=NULL, catatan=NULL WHERE member_id IN (${mids});
+     UPDATE fee_dues SET status='Belum Bayar', dibayar_sen=0, payment_id=NULL, cara_bayar=NULL, tarikh_bayar=NULL, catatan=NULL WHERE member_id IN (${mids});
      DELETE FROM payment_items WHERE payment_id IN (SELECT id FROM payments WHERE member_id IN (${mids}));
      DELETE FROM payments WHERE member_id IN (${mids});`);
 const dues = (m, y, months) => sql(`SELECT id FROM fee_dues WHERE member_id='${m}' AND tahun=${y} AND bulan IN (${months.join(',')}) ORDER BY bulan`).map((x) => x.id);

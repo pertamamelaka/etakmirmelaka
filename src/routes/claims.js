@@ -212,7 +212,7 @@ export async function getClaim(request, env, id) {
     const ym = myYm();
     yuran = await env.DB.prepare(
       `SELECT SUM(CASE WHEN status = 'Belum Bayar' AND (tahun * 100 + bulan) <= ? THEN 1 ELSE 0 END) AS bulan_tertunggak,
-              SUM(CASE WHEN status = 'Belum Bayar' AND (tahun * 100 + bulan) <= ? THEN jumlah_sen ELSE 0 END) AS tunggakan_sen,
+              SUM(CASE WHEN status = 'Belum Bayar' AND (tahun * 100 + bulan) <= ? THEN jumlah_sen - dibayar_sen ELSE 0 END) AS tunggakan_sen,
               SUM(CASE WHEN status = 'Menunggu Pengesahan' THEN 1 ELSE 0 END) AS bulan_menunggu
          FROM fee_dues WHERE member_id = ?`
     ).bind(ym, ym, c.member_id).first();

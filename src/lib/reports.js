@@ -25,7 +25,7 @@ export function kutipanWhere({ dari, hingga, kaedah = null }) {
 
 export async function tunggakanRingkas(env, f = {}) {
   const w = tunggakanWhere(f);
-  const r = await env.DB.prepare(`SELECT COUNT(DISTINCT d.member_id) AS bil_guru, COUNT(*) AS bulan, COALESCE(SUM(d.jumlah_sen), 0) AS jumlah_sen
+  const r = await env.DB.prepare(`SELECT COUNT(DISTINCT d.member_id) AS bil_guru, COUNT(*) AS bulan, COALESCE(SUM(d.jumlah_sen - d.dibayar_sen), 0) AS jumlah_sen
     FROM fee_dues d JOIN members m ON m.id = d.member_id WHERE ${w.sql}`).bind(...w.binds).first();
   return r;
 }
@@ -73,20 +73,20 @@ export const LAPORAN = {
       const id = String(p.get('member_id') || '');
       const m = await env.DB.prepare('SELECT m.nama, m.ic_no, d.nama AS daerah, m.status FROM members m JOIN daerah d ON d.id = m.daerah_id WHERE m.id = ?').bind(id).first();
       if (!m) throw bad('Sila pilih guru.');
-      const r = await env.DB.prepare(`SELECT d.tahun, d.bulan, d.jumlah_sen, d.status, d.cara_bayar, d.tarikh_bayar, p.rujukan, rc.no_resit
+      const r = await env.DB.prepare(`SELECT d.tahun, d.bulan, d.jumlah_sen, d.dibayar_sen, d.status, d.cara_bayar, d.tarikh_bayar, p.rujukan, rc.no_resit
         FROM fee_dues d LEFT JOIN payments p ON p.id = d.payment_id LEFT JOIN receipts rc ON rc.payment_id = d.payment_id
         WHERE d.member_id = ? ORDER BY d.tahun, d.bulan`).bind(id).all();
       const now = myYm();
       let dibayar = 0, tunggak = 0, kecuali = 0;
       const baris = r.results.map((x) => {
-        if (x.status === 'Dibayar') dibayar += x.jumlah_sen;
-        else if (x.status === 'Belum Bayar' && x.tahun * 100 + x.bulan <= now) tunggak += x.jumlah_sen;
+        dibayar += x.dibayar_sen;
+        if (x.status === 'Belum Bayar' && x.tahun * 100 + x.bulan <= now) tunggak += x.jumlah_sen - x.dibayar_sen;
         else if (x.status === 'Dikecualikan') kecuali += 1;
-        return { tahun: x.tahun, bulan: BULAN[x.bulan], jumlah: rmNum(x.jumlah_sen), status: x.status, cara: x.cara_bayar || '', tarikh: x.tarikh_bayar || '', rujukan: x.rujukan || '', resit: x.no_resit || '' };
+        return { tahun: x.tahun, bulan: BULAN[x.bulan], jumlah: rmNum(x.jumlah_sen), bayar: rmNum(x.dibayar_sen), status: x.status === 'Belum Bayar' && x.dibayar_sen > 0 ? 'Separa' : x.status, cara: x.cara_bayar || '', tarikh: x.tarikh_bayar || '', rujukan: x.rujukan || '', resit: x.no_resit || '' };
       });
       return {
         tajuk: `Penyata Yuran: ${m.nama}`, subtajuk: `No. IC ${maskIc(m.ic_no)} · ${m.daerah} · ${m.status}`,
-        kolum: [['tahun', 'Tahun', 'bil'], ['bulan', 'Bulan'], ['jumlah', 'Jumlah (RM)', 'rm'], ['status', 'Status'], ['cara', 'Cara'], ['tarikh', 'Tarikh bayar', 'tarikh'], ['rujukan', 'Rujukan'], ['resit', 'No. resit']],
+        kolum: [['tahun', 'Tahun', 'bil'], ['bulan', 'Bulan'], ['jumlah', 'Yuran (RM)', 'rm'], ['bayar', 'Dibayar (RM)', 'rm'], ['status', 'Status'], ['cara', 'Cara'], ['tarikh', 'Tarikh bayar', 'tarikh'], ['rujukan', 'Rujukan'], ['resit', 'No. resit']],
         baris, ringkasan: [['Jumlah dibayar', rmNum(dibayar), 'rm'], ['Tunggakan sehingga bulan ini', rmNum(tunggak), 'rm'], ['Bulan dikecualikan', kecuali, 'bil']],
       };
     },
@@ -97,17 +97,58 @@ export const LAPORAN = {
       const f = { tahun: intOrNull(p.get('tahun')), daerah: intOrNull(p.get('daerah')) };
       const w = tunggakanWhere(f);
       const tel = HUBUNGAN.includes(s.role) || s.role === 'bendahari';
-      const r = await env.DB.prepare(`SELECT m.id, m.nama, m.ic_no, dr.nama AS daerah, m.no_telefon, COUNT(*) AS bulan, SUM(d.jumlah_sen) AS jumlah_sen,
+      const r = await env.DB.prepare(`SELECT m.id, m.nama, m.ic_no, dr.nama AS daerah, m.no_telefon, m.status, COUNT(*) AS bulan, SUM(d.jumlah_sen - d.dibayar_sen) AS jumlah_sen,
           MIN(d.tahun * 100 + d.bulan) AS awal
         FROM fee_dues d JOIN members m ON m.id = d.member_id JOIN daerah dr ON dr.id = m.daerah_id WHERE ${w.sql}
         GROUP BY m.id ORDER BY jumlah_sen DESC, m.nama LIMIT ${MAX_BARIS}`).bind(...w.binds).all();
-      const baris = r.results.map((x, i) => ({ bil: i + 1, member_id: x.id, nama: x.nama, ic: maskIc(x.ic_no), daerah: x.daerah, telefon: tel ? x.no_telefon || '' : undefined,
+      const baris = r.results.map((x, i) => ({ bil: i + 1, member_id: x.id, nama: x.nama, ic: maskIc(x.ic_no), daerah: x.daerah, status: x.status, telefon: tel ? x.no_telefon || '' : undefined,
         bulan: x.bulan, sejak: `${BULAN[x.awal % 100]} ${Math.floor(x.awal / 100)}`, jumlah: rmNum(x.jumlah_sen) }));
       const t = await tunggakanRingkas(env, f);
       return {
         tajuk: `Tunggakan Yuran${f.tahun ? ' ' + f.tahun : ''}`, subtajuk: 'Bulan yang belum dibayar sehingga bulan semasa',
-        kolum: [['bil', 'Bil', 'bil'], ['nama', 'Nama'], ['ic', 'No. IC'], ['daerah', 'Daerah'], ...(tel ? [['telefon', 'Telefon']] : []), ['bulan', 'Bulan', 'bil'], ['sejak', 'Sejak'], ['jumlah', 'Tunggakan (RM)', 'rm']],
+        kolum: [['bil', 'Bil', 'bil'], ['nama', 'Nama'], ['ic', 'No. IC'], ['daerah', 'Daerah'], ['status', 'Status ahli'], ...(tel ? [['telefon', 'Telefon']] : []), ['bulan', 'Bulan', 'bil'], ['sejak', 'Sejak'], ['jumlah', 'Tunggakan (RM)', 'rm']],
         baris, ringkasan: [['Bilangan guru', t.bil_guru, 'bil'], ['Jumlah bulan', t.bulan, 'bil'], ['Jumlah tunggakan', rmNum(t.jumlah_sen), 'rm']],
+      };
+    },
+  },
+  tahunan: {
+    nama: 'Status yuran ikut tahun', roles: ['admin', 'ydp', 'su', 'bendahari'],
+    async run(env, p) {
+      const daerah = intOrNull(p.get('daerah'));
+      const kini = myYear();
+      const r = await env.DB.prepare(`SELECT m.id, m.nama, dr.nama AS daerah, m.status AS ahli, d.tahun,
+          CASE WHEN SUM(d.status != 'Dikecualikan') = 0 THEN '-' WHEN SUM(d.status IN ('Belum Bayar','Menunggu Pengesahan')) = 0 THEN 'Jelas'
+               WHEN SUM(d.status = 'Dibayar' OR d.dibayar_sen > 0) > 0 THEN 'Separa' ELSE 'Belum' END AS st
+        FROM fee_dues d JOIN members m ON m.id = d.member_id JOIN daerah dr ON dr.id = m.daerah_id
+        WHERE d.tahun <= ? ${daerah ? 'AND m.daerah_id = ?' : ''} GROUP BY m.id, d.tahun ORDER BY dr.id, m.nama, m.id, d.tahun LIMIT ${MAX_BARIS * 3}`).bind(kini, ...(daerah ? [daerah] : [])).all();
+      const tahun = [...new Set(r.results.map((x) => x.tahun))].sort((a, b) => a - b);
+      const by = new Map();
+      for (const x of r.results) {
+        const b = by.get(x.id) || by.set(x.id, { nama: x.nama, daerah: x.daerah, status: x.ahli, n: 0, ...Object.fromEntries(tahun.map((y) => ['t' + y, '-'])) }).get(x.id);
+        b['t' + x.tahun] = x.st; if (x.st === 'Belum') b.n++;
+      }
+      const baris = [...by.values()].map((x, i) => ({ bil: i + 1, ...x, amaran: x.status === 'Aktif' && x.n >= 3 ? 'Amaran' : '' }));
+      return {
+        tajuk: 'Status Yuran Ikut Tahun', subtajuk: 'Jelas = selesai, Separa = sebahagian, Belum = belum dibayar, - = tiada yuran. Amaran = ahli aktif dengan 3 tahun atau lebih belum dibayar.',
+        kolum: [['bil', 'Bil', 'bil'], ['nama', 'Nama'], ['daerah', 'Daerah'], ['status', 'Status ahli'], ...tahun.map((y) => ['t' + y, String(y)]), ['amaran', 'Amaran']],
+        baris, ringkasan: [['Bilangan ahli', baris.length, 'bil'], ['Ahli dalam amaran', baris.filter((x) => x.amaran).length, 'bil'],
+          ...(tahun.length ? [[`Jelas ${tahun[tahun.length - 1]}`, baris.filter((x) => x['t' + tahun[tahun.length - 1]] === 'Jelas').length, 'bil']] : [])],
+      };
+    },
+  },
+  belanja: {
+    nama: 'Perbelanjaan', roles: ['admin', 'ydp', 'su', 'bendahari'],
+    async run(env, p) {
+      const { dari, hingga } = range(p);
+      const r = await env.DB.prepare(`SELECT e.no_belanja, e.tarikh, k.nama AS kategori, e.perihal, e.penerima, e.rujukan, e.jumlah_sen, e.status
+        FROM expenses e JOIN expense_categories k ON k.id = e.kategori_id WHERE e.tarikh >= ? AND e.tarikh <= ? ORDER BY e.tarikh, e.no_belanja LIMIT ${MAX_BARIS}`).bind(dari, hingga).all();
+      const baris = r.results.map((x, i) => ({ bil: i + 1, no: x.no_belanja, tarikh: x.tarikh, kategori: x.kategori, perihal: x.perihal, penerima: x.penerima || '', rujukan: x.rujukan || '', status: x.status, jumlah: rmNum(x.jumlah_sen) }));
+      const kira = {}; let tot = 0;
+      for (const x of r.results) if (x.status === 'Sah') { kira[x.kategori] = (kira[x.kategori] || 0) + x.jumlah_sen; tot += x.jumlah_sen; }
+      return {
+        tajuk: 'Perbelanjaan', subtajuk: `${dari} hingga ${hingga}. Tidak termasuk tuntutan ahli (lihat laporan Tuntutan).`,
+        kolum: [['bil', 'Bil', 'bil'], ['no', 'No.'], ['tarikh', 'Tarikh', 'tarikh'], ['kategori', 'Kategori'], ['perihal', 'Perihal'], ['penerima', 'Penerima'], ['rujukan', 'Rujukan'], ['status', 'Status'], ['jumlah', 'Jumlah (RM)', 'rm']],
+        baris, ringkasan: [...Object.entries(kira).map(([k, v]) => [k, rmNum(v), 'rm']), ['Jumlah (tidak termasuk dibatalkan)', rmNum(tot), 'rm']],
       };
     },
   },
@@ -117,15 +158,15 @@ export const LAPORAN = {
       const { dari, hingga } = range(p);
       const kaedah = ['Bayarcash', 'BCL', 'Manual', 'Import'].includes(p.get('kaedah')) ? p.get('kaedah') : null;
       const w = kutipanWhere({ dari, hingga, kaedah });
-      const r = await env.DB.prepare(`SELECT p.tarikh_bayar, p.rujukan, m.nama, dr.nama AS daerah, p.kaedah, p.skop, p.jumlah_sen, rc.no_resit,
+      const r = await env.DB.prepare(`SELECT p.tarikh_bayar, p.rujukan, m.nama, dr.nama AS daerah, p.kaedah, p.cara, p.separa, p.skop, p.jumlah_sen, rc.no_resit,
           (SELECT COUNT(*) FROM payment_items pi WHERE pi.payment_id = p.id) AS bulan
         FROM payments p JOIN members m ON m.id = p.member_id JOIN daerah dr ON dr.id = m.daerah_id LEFT JOIN receipts rc ON rc.payment_id = p.id
         WHERE ${w.sql} ORDER BY p.tarikh_bayar, p.rujukan LIMIT ${MAX_BARIS}`).bind(...w.binds).all();
-      const baris = r.results.map((x, i) => ({ bil: i + 1, tarikh: x.tarikh_bayar, rujukan: x.rujukan, nama: x.nama, daerah: x.daerah, kaedah: x.kaedah, skop: x.skop, bulan: x.bulan, jumlah: rmNum(x.jumlah_sen), resit: x.no_resit || '' }));
+      const baris = r.results.map((x, i) => ({ bil: i + 1, tarikh: x.tarikh_bayar, rujukan: x.rujukan, nama: x.nama, daerah: x.daerah, kaedah: x.kaedah, cara: x.cara || '', skop: x.separa ? 'Sebahagian' : x.skop, bulan: x.bulan, jumlah: rmNum(x.jumlah_sen), resit: x.no_resit || '' }));
       const k = await kutipanRingkas(env, { dari, hingga, kaedah });
       return {
         tajuk: 'Kutipan Yuran', subtajuk: `${dari} hingga ${hingga}${kaedah ? ' · ' + kaedah : ''}`,
-        kolum: [['bil', 'Bil', 'bil'], ['tarikh', 'Tarikh', 'tarikh'], ['rujukan', 'Rujukan'], ['nama', 'Nama'], ['daerah', 'Daerah'], ['kaedah', 'Kaedah'], ['skop', 'Skop'], ['bulan', 'Bulan', 'bil'], ['jumlah', 'Jumlah (RM)', 'rm'], ['resit', 'No. resit']],
+        kolum: [['bil', 'Bil', 'bil'], ['tarikh', 'Tarikh', 'tarikh'], ['rujukan', 'Rujukan'], ['nama', 'Nama'], ['daerah', 'Daerah'], ['kaedah', 'Kaedah'], ['cara', 'Cara'], ['skop', 'Skop'], ['bulan', 'Bulan', 'bil'], ['jumlah', 'Jumlah (RM)', 'rm'], ['resit', 'No. resit']],
         baris, ringkasan: [['Bilangan bayaran', k.bil, 'bil'], ...k.per_kaedah.map((x) => [`Kutipan ${x.kaedah}`, rmNum(x.jumlah_sen), 'rm']), ['Jumlah kutipan', rmNum(k.jumlah_sen), 'rm']],
       };
     },

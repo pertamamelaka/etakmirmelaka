@@ -31,6 +31,10 @@ import { renderTetapSemula } from './views/tetap-semula.js';
 import { renderLaman, renderPosAwam } from './views/laman.js';
 import { renderUrusLaman } from './views/urus-laman.js';
 
+import { renderRekodKutipan } from './views/rekod-kutipan.js';
+import { renderBelanja } from './views/belanja.js';
+import { renderKewangan } from './views/kewangan.js';
+
 const root = document.getElementById('app');
 const state = { user: null, loaded: false, flash: null };
 const PUBLIC = new Set(['log-masuk', 'aktivasi', 'lupa', 'tetap-semula']);
@@ -38,6 +42,7 @@ const VIEWS = {
   '': renderDashboard, akaun: renderAkaun, pengguna: renderPengguna,
   guru: renderGuru, profil: renderProfil, 'import-guru': renderImportGuru,
   'kadar-yuran': renderKadarYuran, 'jadual-yuran': renderJadualYuran, 'yuran-saya': renderYuranSaya, 'import-bayaran': renderImportBayaran,
+  'rekod-kutipan': renderRekodKutipan, belanja: renderBelanja, kewangan: renderKewangan,
   bayar: renderBayar, bayaran: renderBayaran, kelulusan: renderKelulusan, resit: renderResit,
   'status-bayaran': renderStatusBayaran, callback: renderCallback, aduan: renderAduan,
   tuntutan: renderTuntutan, tetapan: renderTetapan, laporan: renderLaporan, audit: renderAudit, 'urus-laman': renderUrusLaman,

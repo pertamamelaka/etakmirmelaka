@@ -325,5 +325,5 @@ Fail siap guna disertakan dalam folder `docs/db/`:
 
 - Backup berkala: eksport penuh data (Excel/CSV) melalui menu Laporan sekali sebulan dan disimpan dalam Drive persatuan; fail SQL dump melalui `wrangler d1 export` atau muat turun dari konsol sebelum perubahan skema besar. D1 mungkin ada pemulihan titik masa (Time Travel); tempoh pada pelan percuma perlu disahkan.
 - Fail dalam Drive: salinan dalam Drive persatuan sendiri ialah backup fail.
-- Retention (perlu disahkan dengan persatuan): rekod kewangan (payments, receipts, fee_dues) simpan 7 tahun selepas keahlian tamat; lampiran tuntutan dan aduan arkib/padam selepas kes selesai mengikut dasar persatuan; `sessions` dan `login_attempts` dibersihkan automatik; `audit_log` simpan 2 tahun.
+- Retention (perlu disahkan dengan persatuan): rekod kewangan (payments, receipts, fee_dues) simpan 10 tahun; tiada rekod dihapus kira; lampiran tuntutan dan aduan arkib/padam selepas kes selesai mengikut dasar persatuan; `sessions` dan `login_attempts` dibersihkan automatik; `audit_log` simpan 2 tahun.
 - Guru yang berhenti: tandakan status, jangan padam baris (jejak kewangan dikekalkan).

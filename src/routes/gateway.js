@@ -2,10 +2,10 @@
 import { json, readJson, bad, forbidden, notFound, HttpError } from '../lib/http.js';
 import { requireAuth } from '../lib/session.js';
 import { auditStmt } from '../lib/audit.js';
-import { nowIso, normPhone, normEmail, placeholders, pageNum } from '../lib/util.js';
+import { nowIso, normPhone, normEmail, pageNum } from '../lib/util.js';
 import { nextRef } from '../lib/counters.js';
 import { quoteDues } from './fees.js';
-import { createPaymentStmts, finalizeStmts, releaseStmts, guardStmt, isGuardError } from '../lib/payments.js';
+import { createPaymentStmts, finalizeStmts, releaseStmts, reclaimStmts, isGuardError } from '../lib/payments.js';
 import { createPaymentIntent, getTransactionsByOrderNumber, verifyTransactionCallback, verifyReturnUrl, senToAmount, txStatus, bayarcashReady } from '../lib/bayarcash.js';
 
 const MIN_SEN = 100;          // RM1.00 (had minimum Bayarcash)
@@ -46,7 +46,7 @@ export async function createOnline(request, env) {
     gateway_order_no: rujukan, payer_email: em.value, payer_telefon: tel.value, created_at: nowIso() };
   try {
     await env.DB.batch([
-      ...createPaymentStmts(env, p, q.due_ids),
+      ...createPaymentStmts(env, p, q),
       eventUpsert(env, rujukan, { sumber: null, payload: null, status: 'Belum Disahkan', paymentId: id }),
       auditStmt(env, { user_id: s.user_id, tindakan: 'MULA_BAYARAN_ONLINE', entiti: 'payments', entiti_id: id, ringkasan: `${rujukan} RM${senToAmount(q.jumlah_sen)}`, ip: s.ip }),
     ]);
@@ -76,7 +76,7 @@ export async function createOnline(request, env) {
  * Tidak percaya callback/return: hanya hasil API (status 3 + order + jumlah sepadan) menandakan berjaya.
  */
 export async function processOrder(env, orderNo, sumber, { userId = null, ip = null } = {}) {
-  const p = await env.DB.prepare('SELECT id, status, jumlah_sen FROM payments WHERE gateway_order_no = ?').bind(orderNo).first();
+  const p = await env.DB.prepare('SELECT id, member_id, status, skop, separa, jumlah_sen FROM payments WHERE gateway_order_no = ?').bind(orderNo).first();
   if (!p) {
     await eventUpsert(env, orderNo, { sumber, payload: null, status: 'Tidak Sepadan', ralat: 'Order tidak dikenali' }).run();
     return { status: null, ralat: 'order tidak dikenali' };
@@ -101,11 +101,8 @@ export async function processOrder(env, orderNo, sumber, { userId = null, ip = n
     let from = 'Menunggu Bayaran';
     if (p.status === 'Gagal' || p.status === 'Dibatalkan') {
       // Bayaran berjaya selepas ditanda gagal/batal (contoh pembayar cuba semula): tuntut semula bulan jika masih Belum Bayar.
-      const items = await env.DB.prepare('SELECT due_id FROM payment_items WHERE payment_id = ?').bind(p.id).all();
-      const ids = items.results.map((x) => x.due_id);
       stmts.push(
-        env.DB.prepare(`UPDATE fee_dues SET status = 'Menunggu Pengesahan', payment_id = ? WHERE id IN (${placeholders(ids.length)}) AND status = 'Belum Bayar'`).bind(p.id, ...ids),
-        guardStmt(env, "(SELECT COUNT(*) FROM fee_dues WHERE payment_id = ? AND status = 'Menunggu Pengesahan') != ?", [p.id, ids.length]),
+        ...(await reclaimStmts(env, p)),
         env.DB.prepare("UPDATE payments SET status = 'Menunggu Bayaran' WHERE id = ? AND status IN ('Gagal','Dibatalkan')").bind(p.id),
       );
     } else if (p.status !== 'Menunggu Bayaran') {

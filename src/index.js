@@ -15,6 +15,9 @@ import { listReports, runReport, auditLog, dashboard, runScheduled } from './rou
 import { listRates, putRate, generateYear, duesMatrix, myDues, memberDuesApi, exemptDues, quoteApi } from './routes/fees.js';
 import { importPayments, importTotals } from './routes/import-payments.js';
 import { createManual, listPayments, getPayment, approvePayment, rejectPayment, getReceipt, publicSettings } from './routes/payments.js';
+import { rekodKutipan } from './routes/rekod.js';
+import { getSenarai, ubahSenarai, listBelanja, createBelanja, batalBelanja, failBelanja } from './routes/belanja.js';
+import { listKewangan, drafKewangan, terbitKewangan, tarikKewangan } from './routes/kewangan.js';
 import { createComplaint, listComplaints, getComplaint, updateComplaint } from './routes/complaints.js';
 import { createClaim, updateClaim, addAttachment, removeAttachment, listClaims, getClaim, actOnClaim, listClaimTypes, createClaimType, updateClaimType } from './routes/claims.js';
 import { getSettings, putSettings } from './routes/settings.js';
@@ -91,6 +94,19 @@ const routes = [
   ['POST', new RegExp(`^/api/payments/${UUID}/lulus$`), (r, e, m) => approvePayment(r, e, m[1])],
   ['POST', new RegExp(`^/api/payments/${UUID}/tolak$`), (r, e, m) => rejectPayment(r, e, m[1])],
   ['GET', new RegExp(`^/api/payments/${UUID}/resit$`), (r, e, m) => getReceipt(r, e, m[1])],
+
+  // Rekod kutipan oleh Bendahari, perbelanjaan, kewangan untuk ahli
+  ['POST', /^\/api\/payments\/rekod$/, rekodKutipan],
+  ['GET', /^\/api\/senarai$/, getSenarai],
+  ['POST', /^\/api\/senarai\/(cara|kategori)$/, (r, e, m) => ubahSenarai(r, e, m[1])],
+  ['GET', /^\/api\/belanja$/, listBelanja],
+  ['POST', /^\/api\/belanja$/, createBelanja],
+  ['POST', new RegExp(`^/api/belanja/${UUID}/batal$`), (r, e, m) => batalBelanja(r, e, m[1])],
+  ['GET', new RegExp(`^/api/belanja/${UUID}/fail$`), (r, e, m) => failBelanja(r, e, m[1])],
+  ['GET', /^\/api\/kewangan$/, listKewangan],
+  ['GET', /^\/api\/kewangan\/(\d{4})\/draf$/, (r, e, m) => drafKewangan(r, e, m[1])],
+  ['POST', /^\/api\/kewangan\/(\d{4})$/, (r, e, m) => terbitKewangan(r, e, m[1])],
+  ['DELETE', /^\/api\/kewangan\/(\d{4})$/, (r, e, m) => tarikKewangan(r, e, m[1])],
 
   // Fasa 5: Bayarcash (F-07)
   ['POST', /^\/api\/payments\/online$/, createOnline],

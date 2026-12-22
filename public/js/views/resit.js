@@ -3,7 +3,7 @@ import { h, mount, busy, toast, fmtDate } from '../ui.js';
 import { api } from '../api.js';
 import { loadPdf } from '../files.js';
 import { rmText } from './kadar-yuran.js';
-import { monthsText } from './bayaran.js';
+import { tempohText, caraText } from './bayaran.js';
 
 export async function renderResit(main, ctx, params = []) {
   const id = params[0];
@@ -11,7 +11,7 @@ export async function renderResit(main, ctx, params = []) {
   const ps = r.persatuan || {};
   const rows = [
     ['No. resit', r.no_resit], ['Tarikh', fmtDate(r.tarikh_resit)], ['Diterima daripada', r.nama], ['No. IC', r.ic_no], ['Daerah', r.daerah],
-    ['Bayaran untuk', `Yuran keahlian ${monthsText(r.items)}`], ['Kaedah', r.kaedah === 'Bayarcash' ? 'Online (FPX)' : r.kaedah === 'Manual' ? 'Pindahan / bank-in' : r.kaedah],
+    ['Bayaran untuk', `Yuran keahlian. ${tempohText(r, r.items)}`], ['Kaedah', caraText(r)],
     ['Rujukan', r.rujukan], ['Tarikh bayar', fmtDate(r.tarikh_bayar)], ['Dikeluarkan oleh', r.dikeluarkan_oleh || '-'],
   ];
   const box = h('section', { class: 'card receipt-box', id: 'resit' },

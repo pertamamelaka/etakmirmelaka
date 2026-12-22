@@ -34,7 +34,8 @@ async function filtersFor(jenis, q) {
     f.tahun = sel('Tahun', 'r-tahun', [['', 'Semua tahun (sehingga kini)'], ...years().map((y) => [y, y])], q.get('tahun'));
     f.daerah = sel('Daerah', 'r-daerah', [['', 'Semua daerah'], ...daerah], q.get('daerah'));
   }
-  if (jenis === 'kutipan' || jenis === 'resit') {
+  if (jenis === 'tahunan') f.daerah = sel('Daerah', 'r-daerah', [['', 'Semua daerah'], ...daerah], q.get('daerah'));
+  if (['kutipan', 'resit', 'belanja'].includes(jenis)) {
     f.dari = inp('Dari', 'r-dari', 'date', q.get('dari') || `${thisYear()}-01-01`);
     f.hingga = inp('Hingga', 'r-hingga', 'date', q.get('hingga') || today());
     if (jenis === 'kutipan') f.kaedah = sel('Kaedah', 'r-kaedah', [['', 'Semua kaedah'], ['Bayarcash', 'Online (Bayarcash)'], ['Manual', 'Slip (Manual)'], ['Import', 'Import rekod lama']], q.get('kaedah'));

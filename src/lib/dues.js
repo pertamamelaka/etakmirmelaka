@@ -35,7 +35,7 @@ export function autoExemptStmts(env, memberId = null) {
      OR (m.status != 'Aktif' AND m.tarikh_status IS NOT NULL AND (d.tahun * 100 + d.bulan) > CAST(strftime('%Y%m', m.tarikh_status) AS INTEGER)))`;
   const s1 = env.DB.prepare(
     `UPDATE fee_dues AS d SET status = 'Dikecualikan', catatan = 'AUTO: di luar tempoh keahlian'
-      FROM members m WHERE m.id = d.member_id AND d.status = 'Belum Bayar' AND ${outside} ${by}`
+      FROM members m WHERE m.id = d.member_id AND d.status = 'Belum Bayar' AND d.dibayar_sen = 0 AND ${outside} ${by}`
   );
   const s2 = env.DB.prepare(
     `UPDATE fee_dues AS d SET status = 'Belum Bayar', catatan = NULL

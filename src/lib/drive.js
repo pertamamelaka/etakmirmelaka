@@ -7,7 +7,7 @@ import { fromB64, toB64, toB64Url, fromB64Url, randomBytes } from './crypto.js';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const ROOT_NAME = 'e-Takmir Melaka';
-const SUB = { gambar: 'gambar', slip: 'slip', lampiran_tuntutan: 'tuntutan', lampiran_aduan: 'aduan', gambar_laman: 'laman', lampiran_laman: 'laman', _arkib: '_arkib' };
+const SUB = { gambar: 'gambar', slip: 'slip', lampiran_tuntutan: 'tuntutan', lampiran_aduan: 'aduan', gambar_laman: 'laman', lampiran_laman: 'laman', belanja: 'belanja', _arkib: '_arkib' };
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
 
 // Mod mock hanya untuk ujian tempatan: URL mesti localhost.

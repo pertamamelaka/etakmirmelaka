@@ -83,7 +83,7 @@ export async function connectCallback(request, env) {
   const email = emailFromIdToken(tok.id_token);
   // drive.file: fail lama hanya boleh dibaca oleh akaun yang memuat naiknya. Halang tukar akaun jika sudah ada fail.
   const lama = (await env.DB.prepare("SELECT nilai FROM settings WHERE kunci = 'drive_akaun'").first())?.nilai;
-  const adaFail = (await env.DB.prepare('SELECT COUNT(*) AS n FROM files').first()).n > 0;
+  const adaFail = (await env.DB.prepare('SELECT (SELECT COUNT(*) FROM files) + (SELECT COUNT(*) FROM post_files) + (SELECT COUNT(*) FROM expenses WHERE drive_file_id IS NOT NULL) AS n').first()).n > 0;
   if (lama && email && lama.toLowerCase() !== email.toLowerCase() && adaFail) {
     await audit(env, { user_id: userId, tindakan: 'SAMBUNG_DRIVE_DITOLAK', entiti: 'settings', ringkasan: `akaun berbeza (${email})`, ip });
     return back(request, 'gagal', `Sila guna akaun Google yang sama (${lama}). Fail sedia ada tidak boleh dibaca oleh akaun lain.`);

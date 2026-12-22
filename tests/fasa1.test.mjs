@@ -1,7 +1,7 @@
 // Ujian integrasi Fasa 1: setup, auth, sesi, aktivasi, persetujuan, role, had percubaan, audit, fail.
 // Jalankan pada DB local yang baru (schema + seed + tests/fixtures/members-ujian.sql).
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { sql } from './lib.mjs';
 import { deflateSync } from 'node:zlib';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
@@ -11,10 +11,6 @@ const IC = { ahmad: '800101045001', siti: '810202045002', ali: '820303045003', f
 let pass = 0;
 const ok = (n) => { pass++; console.log('  ✓', n); };
 
-function sql(q) {
-  const out = execFileSync('npx', ['wrangler', 'd1', 'execute', 'etakmir', '--local', '--json', '--command', q], { stdio: ['ignore', 'pipe', 'ignore'] });
-  return JSON.parse(out.toString())[0].results;
-}
 
 class Client {
   constructor(ip) { this.cookie = null; this.ip = ip || '10.0.0.' + Math.floor(Math.random() * 250 + 1); }

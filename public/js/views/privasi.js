@@ -8,7 +8,7 @@ const SEKSYEN = [
   ['Siapa boleh melihat', 'Data anda hanya dilihat oleh pegawai persatuan yang berkaitan mengikut tugas (Admin, YDP, Setiausaha, Bendahari). No. IC dipaparkan bertopeng kepada pihak lain. Slip bayaran hanya dilihat oleh anda dan Bendahari. Aduan hanya dilihat oleh YDP, Setiausaha dan Admin.'],
   ['Data kesihatan', 'Lampiran tuntutan seperti surat hospital ialah data sensitif. Persetujuan berasingan akan diminta semasa anda menghantar tuntutan berkaitan.'],
   ['Pemprosesan di luar Malaysia', 'Sistem ini menggunakan perkhidmatan Cloudflare (pelayan dan pangkalan data) dan Google (storan fail dan log masuk Google). Data mungkin diproses di pusat data di luar Malaysia.'],
-  ['Tempoh simpanan', 'Rekod kewangan disimpan sekurang-kurangnya 7 tahun selepas keahlian tamat. Lampiran tuntutan dan aduan diarkib atau dipadam selepas kes selesai mengikut dasar persatuan.'],
+  ['Tempoh simpanan', 'Rekod kewangan disimpan sekurang-kurangnya 10 tahun selepas keahlian tamat. Lampiran tuntutan dan aduan diarkib atau dipadam selepas kes selesai mengikut dasar persatuan.'],
   ['Hak anda', 'Anda boleh menyemak dan meminta pembetulan data anda melalui profil atau dengan menghubungi Setiausaha persatuan. Sebarang pertanyaan atau aduan berkaitan data peribadi boleh diajukan kepada pegawai yang dilantik oleh persatuan.'],
   ['Keselamatan', 'Akses dikawal mengikut peranan, kata laluan disimpan dalam bentuk hash, dan setiap tindakan penting direkod dalam log audit.'],
 ];

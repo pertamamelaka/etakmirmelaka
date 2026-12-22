@@ -1,5 +1,5 @@
 // Ujian integrasi Fasa 8: laporan, dashboard (angka sepadan), audit log, tugas berjadual.
-import { assert, ok, done, sql, seedUsers, loginAll, U } from './lib.mjs';
+import { assert, ok, done, sql, seedUsers, loginAll, U, BASE } from './lib.mjs';
 
 seedUsers();
 const S = await loginAll();
@@ -28,7 +28,7 @@ assert.equal(Math.round(kutipanSemua * 100), dbK); ok('kutipan sepadan pangkalan
 r = await S.admin.get('/api/reports/tunggakan'); const tg = r.data;
 assert.equal(Math.round(tg.baris.reduce((a, b) => a + b.jumlah, 0) * 100), Math.round(ring(tg, 'Jumlah tunggakan') * 100)); assert.equal(tg.baris.length, ring(tg, 'Bilangan guru')); ok('tunggakan: baris = ringkasan');
 const ym = Number(today.slice(0, 4)) * 100 + Number(today.slice(5, 7));
-assert.equal(Math.round(ring(tg, 'Jumlah tunggakan') * 100), sql(`SELECT COALESCE(SUM(jumlah_sen),0) AS s FROM fee_dues WHERE status='Belum Bayar' AND tahun*100+bulan <= ${ym}`)[0].s); ok('tunggakan hanya bulan yang sudah sampai tempoh');
+assert.equal(Math.round(ring(tg, 'Jumlah tunggakan') * 100), sql(`SELECT COALESCE(SUM(jumlah_sen-dibayar_sen),0) AS s FROM fee_dues WHERE status='Belum Bayar' AND tahun*100+bulan <= ${ym}`)[0].s); ok('tunggakan hanya bulan yang sudah sampai tempoh');
 r = await S.admin.get('/api/reports/penyata?member_id=' + U.guru.member); assert.equal(r.status, 200); assert.ok(r.data.baris.length >= 12); const pt = ring(r.data, 'Tunggakan sehingga bulan ini');
 r = await S.admin.get('/api/reports/penyata'); assert.equal(r.status, 400); ok('penyata guru; tanpa guru 400');
 r = await S.admin.get('/api/reports/resit?dari=2020-01-01'); assert.equal(r.data.baris.length, sql(`SELECT COUNT(*) AS n FROM receipts WHERE tarikh_resit >= '2020-01-01' AND tarikh_resit <= '${today}'`)[0].n); ok('senarai resit lengkap');
@@ -56,7 +56,7 @@ assert.equal(JSON.stringify(sql("SELECT ringkasan FROM audit_log WHERE ringkasan
 
 console.log('Fasa 8: Tugas berjadual');
 sql("INSERT INTO sessions (token_hash, user_id, expires_at) SELECT 'lama-ujian', id, '2020-01-01T00:00:00Z' FROM users LIMIT 1; INSERT OR REPLACE INTO login_attempts (kunci, bil, mula) VALUES ('ujian-lama', 3, '2020-01-01T00:00:00Z')");
-const res = await fetch('http://127.0.0.1:8787/cdn-cgi/handler/scheduled?cron=17+19+*+*+*');
+const res = await fetch(BASE + '/cdn-cgi/handler/scheduled?cron=17+19+*+*+*');
 assert.equal(res.status, 200);
 await new Promise((x) => setTimeout(x, 1500));
 assert.equal(sql("SELECT COUNT(*) AS n FROM sessions WHERE token_hash='lama-ujian'")[0].n, 0); assert.equal(sql("SELECT COUNT(*) AS n FROM login_attempts WHERE kunci='ujian-lama'")[0].n, 0);

@@ -14,3 +14,7 @@ INSERT OR IGNORE INTO settings (kunci, nilai) VALUES
  ('nota_resit','Resit ini dijana oleh sistem.'),
  ('versi_notis_privasi','1.0'),
  ('gateway','bayarcash');
+
+INSERT OR IGNORE INTO payment_methods (nama) VALUES ('Tunai'), ('Pindahan bank'), ('Potongan elaun');
+INSERT OR IGNORE INTO expense_categories (nama) VALUES
+ ('Program & aktiviti'), ('Pentadbiran'), ('Mesyuarat'), ('Sumbangan'), ('Lain-lain');

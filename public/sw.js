@@ -1,6 +1,6 @@
 // Service worker e-Takmir Melaka (F-17).
 // Hanya cache fail statik. JANGAN cache respons /api/* atau data peribadi.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `etakmir-static-${VERSION}`;
 const STATIC = [
   '/offline.html',
