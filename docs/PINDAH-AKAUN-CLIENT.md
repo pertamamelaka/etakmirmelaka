@@ -19,7 +19,7 @@ Semua daftar guna email rasmi persatuan, dengan 2FA. Kata laluan dan secret disi
 
 1. **Cloudflare client:** Storage & Databases > D1 > Create database `etakmir` (APAC). Console: jalankan `db/schema.sql`, kemudian `db/seed.sql`. Tables: 28. Tidak perlu migrasi.
 2. Salin **Database ID** (bukan rahsia) dan beri kepada pembangun untuk dikemas kini dalam `wrangler.toml`, commit dan push. **Buat ini sebelum deploy.**
-3. **Workers & Pages** > Create > Import a repository > `pertamamelaka/etakmirmelaka`, branch `main`. Nama `etakmir-melaka`, deploy command `npx wrangler deploy`. Catat alamat baharu.
+3. **Workers & Pages** > Create > Import a repository > `pertamamelaka/etakmirmelaka`, branch `main`. Nama `etakmirmelaka`, deploy command `npx wrangler deploy`. Catat alamat baharu.
 4. **Google Cloud (email client):** projek baharu, aktifkan Drive API dan Gmail API, skrin persetujuan (Publish app), OAuth client baharu. Origin = alamat baharu; redirect URI = `<alamat>/api/drive/callback`. (DEPLOY Bahagian D, E, G2.)
 5. **Secrets** di Worker: `GOOGLE_CLIENT_ID`, `DRIVE_CLIENT_SECRET`, `BAYARCASH_ENV` (`sandbox` dahulu), `BAYARCASH_API_TOKEN`, `BAYARCASH_API_SECRET_KEY`, `BAYARCASH_PORTAL_KEY`, `SETUP_TOKEN` (rawak, 32+ aksara). Semua baharu.
 6. `/api/health` mesti `"skema":"ok"`, `"jadual":28`.

@@ -1,5 +1,5 @@
 # e-Takmir Melaka: Cloudflare Worker (API + static assets PWA)
-name = "etakmir-melaka"
+name = "etakmirmelaka"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 
