@@ -1,5 +1,7 @@
 # Langkah manual: tukar ke repo baharu dan masukkan data lama
 
+**Jika pindah ke akaun Cloudflare/Google client: ikut `PINDAH-AKAUN-CLIENT.md` dahulu, kemudian sambung dari langkah 4 di sini.**
+
 Buat ikut susunan. Pilih waktu malam atau waktu tiada siapa membayar, kerana langkah 1 hingga 3 perlu dibuat sekali jalan.
 Label menu Cloudflare kadang-kadang berubah. Cari yang paling hampir.
 
