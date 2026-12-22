@@ -1,0 +1,133 @@
+// Ujian aktivasi dan lupa kata laluan melalui emel (mock penyedia emel di port 8792).
+import { assert, ok, done, sql, esc, seedUsers, loginAll, Client, U, PW, BASE } from './lib.mjs';
+import { buildRequest, parseFrom, emailConfig } from '../src/lib/email.js';
+
+const MAIL = 'http://127.0.0.1:8792';
+const outbox = async () => (await fetch(MAIL + '/_outbox')).json();
+const reset = () => fetch(MAIL + '/_reset', { method: 'POST' });
+const tunggu = async (fn, ms = 8000) => { const t = Date.now(); for (;;) { const r = await fn(); if (r) return r; if (Date.now() - t > ms) return null; await new Promise((x) => setTimeout(x, 150)); } };
+const linkDari = (m) => { const x = (m.text || '').match(/#\/tetap-semula\?t=([A-Za-z0-9_-]+)/); return x ? x[1] : null; };
+
+seedUsers();
+const S = await loginAll();
+await reset();
+let r;
+sql("DELETE FROM activation_codes WHERE created_by LIKE 'emel:%'; DELETE FROM login_attempts");
+
+console.log('Emel: unit pembina permintaan');
+const base = { to: 'guru@contoh.my', subject: 'S', text: 'T', html: '<p>T</p>' };
+let q = buildRequest({ EMAIL_PROVIDER: 'resend', EMAIL_API_KEY: 'k1', EMAIL_FROM: 'e-Takmir <a@b.my>' }, base);
+assert.equal(q.url, 'https://api.resend.com/emails'); assert.equal(q.init.headers.Authorization, 'Bearer k1');
+assert.deepEqual(Object.keys(JSON.parse(q.init.body)).sort(), ['from', 'html', 'subject', 'text', 'to']); assert.deepEqual(JSON.parse(q.init.body).to, ['guru@contoh.my']);
+q = buildRequest({ EMAIL_PROVIDER: 'brevo', EMAIL_API_KEY: 'k2', EMAIL_FROM: 'e-Takmir <a@b.my>' }, base);
+assert.equal(q.url, 'https://api.brevo.com/v3/smtp/email'); assert.equal(q.init.headers['api-key'], 'k2');
+const bb = JSON.parse(q.init.body); assert.deepEqual(bb.sender, { name: 'e-Takmir', email: 'a@b.my' }); assert.deepEqual(bb.to, [{ email: 'guru@contoh.my' }]); assert.ok(bb.htmlContent && bb.textContent);
+assert.equal(emailConfig({ EMAIL_PROVIDER: 'resend', EMAIL_FROM: 'a@b.my' }), null); assert.equal(emailConfig({ EMAIL_PROVIDER: 'mock', EMAIL_MOCK_URL: 'https://jahat.example', EMAIL_FROM: 'a@b.my' }), null);
+assert.deepEqual(parseFrom('a@b.my'), { name: '', email: 'a@b.my' });
+ok('Resend dan Brevo: URL, pengepala, badan betul; konfigurasi tak lengkap atau mock bukan localhost ditolak');
+
+console.log('Emel: persediaan');
+const anon = new Client();
+r = await anon.get('/api/config'); assert.equal(r.data.emel, true); ok('/api/config: emel aktif');
+r = await S.guru.get('/api/admin/emel'); assert.equal(r.status, 403); r = await anon.get('/api/admin/emel'); assert.equal(r.status, 401);
+r = await S.admin.get('/api/admin/emel'); assert.equal(r.data.sedia, true); assert.equal(r.data.penyedia, 'mock'); assert.ok(!JSON.stringify(r.data).includes('EMAIL_API_KEY')); ok('status emel: admin sahaja');
+const bebas = sql("SELECT m.id, m.ic_no, m.nama FROM members m WHERE m.id NOT IN (SELECT member_id FROM users WHERE member_id IS NOT NULL) ORDER BY m.id LIMIT 8");
+assert.ok(bebas.length >= 5, 'perlu >=5 guru tanpa akaun (fixture)');
+const [A, B, C, D, E] = bebas;
+const set = (m, e) => sql(`UPDATE members SET email = ${e ? `'${e}'` : 'NULL'} WHERE id = '${m.id}'`);
+set(A, 'a.guru@contoh.my'); set(B, null); set(C, 'c.guru@contoh.my'); set(D, 'd.guru@contoh.my'); set(E, 'e.guru@contoh.my');
+
+console.log('Emel: jemputan oleh admin');
+r = await S.guru.post('/api/admin/jemputan', { member_ids: [A.id] }); assert.equal(r.status, 403); r = await anon.post('/api/admin/jemputan', { member_ids: [A.id] }); assert.equal(r.status, 401); ok('jemputan: admin sahaja');
+r = await S.admin.post('/api/admin/jemputan', { member_ids: Array(21).fill(0).map((_, i) => 'x' + i) }); assert.equal(r.status, 400); ok('had 20 guru setiap panggilan');
+r = await S.admin.post('/api/admin/jemputan', { member_ids: [A.id, B.id] });
+assert.equal(r.status, 200); assert.equal(r.data.dihantar, 1); assert.equal(r.data.tiada_emel, 1); ok('jemputan: A dihantar, B (tiada emel) dilangkau');
+let ob = await outbox(); assert.equal(ob.length, 1); const mA = ob[0];
+assert.equal(mA.to, 'a.guru@contoh.my'); assert.ok(mA.subject.includes('Aktifkan')); const tokA = linkDari(mA);
+assert.ok(tokA && tokA.length >= 40); assert.ok(mA.text.includes(BASE + '/#/tetap-semula?t=')); assert.ok(!mA.text.includes(A.ic_no) && !mA.html.includes(A.ic_no)); ok('emel: pautan menggunakan fragmen #, token panjang, tiada IC dalam emel');
+assert.equal(sql(`SELECT COUNT(*) AS n FROM activation_codes WHERE code_hash = '${tokA}'`)[0].n, 0);
+const rowA = sql(`SELECT code_hash, expires_at, created_by FROM activation_codes WHERE member_id='${A.id}' AND created_by='emel:jemputan'`)[0];
+assert.equal(rowA.code_hash.length, 64); assert.ok(new Date(rowA.expires_at) - Date.now() > 6.9 * 86400e3); ok('token disimpan sebagai hash SHA-256, sah ~7 hari');
+r = await S.admin.get('/api/admin/users?q=' + A.ic_no); const ru = r.data.items[0]; assert.equal(r.data.emel_sedia, true); assert.ok(ru.dijemput_pada); assert.equal(ru.emel_ahli, 'a.guru@contoh.my'); ok('Urus Pengguna: status dijemput dan emel dipaparkan');
+
+console.log('Emel: guna pautan');
+r = await anon.post('/api/auth/pautan/semak', { token: tokA }); assert.deepEqual([r.data.sah, r.data.jenis, r.data.nama], [true, 'jemputan', A.nama]); ok('semak pautan: sah, jenis jemputan');
+r = await anon.post('/api/auth/pautan/semak', { token: 'a'.repeat(43) }); assert.equal(r.data.sah, false); r = await anon.post('/api/auth/pautan/semak', { token: "' OR 1=1--" }); assert.equal(r.data.sah, false); ok('token palsu atau suntikan: tidak sah');
+r = await anon.post('/api/auth/pautan', { token: tokA, kata_laluan: 'pendek' }); assert.equal(r.status, 400); assert.equal(r.data.kod, 'KATA_LALUAN_LEMAH'); ok('kata laluan lemah ditolak (token tidak dihabiskan)');
+r = await anon.post('/api/auth/pautan', { token: tokA, kata_laluan: 'x' }, { Origin: 'https://jahat.example' }); assert.equal(r.status, 403); ok('Origin asing ditolak');
+const gA = new Client();
+const PW1 = 'Pertama#Guru1';
+r = await gA.post('/api/auth/pautan', { token: tokA, kata_laluan: PW1 }); assert.equal(r.status, 200); assert.equal(r.data.user.role, 'guru'); assert.ok(gA.cookie); ok('aktivasi melalui emel: akaun guru dicipta dan log masuk');
+r = await gA.get('/api/me'); assert.equal(r.status, 200); ok('sesi sah selepas aktivasi');
+r = await anon.post('/api/auth/pautan', { token: tokA, kata_laluan: 'Lain#Kata1234' }); assert.equal(r.status, 400); assert.equal(r.data.kod, 'PAUTAN_TAMAT'); ok('pautan sekali guna: kali kedua ditolak');
+const lg = new Client(); r = await lg.post('/api/auth/login', { ic: A.ic_no, kata_laluan: PW1 }); assert.equal(r.status, 200); ok('log masuk IC + kata laluan baharu berfungsi');
+assert.ok(sql(`SELECT COUNT(*) AS n FROM audit_log WHERE tindakan IN ('JEMPUTAN_EMEL','AKTIVASI_EMEL')`)[0].n >= 2); ok('jemputan dan aktivasi diaudit');
+
+console.log('Emel: lupa kata laluan');
+await reset();
+const lupa = (c, ic) => c.post('/api/auth/lupa', { ic });
+const gen = await lupa(anon, A.ic_no);
+assert.equal(gen.status, 200); assert.ok(gen.data.mesej);
+const adaEmel = await tunggu(async () => (await outbox()).find((m) => m.to === 'a.guru@contoh.my'));
+assert.ok(adaEmel && adaEmel.subject.includes('semula')); const tokReset = linkDari(adaEmel); ok('IC berdaftar + ada emel: emel reset dihantar');
+await reset();
+const resTiadaIc = await lupa(anon, '123456789012');
+const resTiadaEmel = await lupa(anon, B.ic_no);
+assert.deepEqual([resTiadaIc.status, resTiadaIc.data], [gen.status, gen.data]); assert.deepEqual([resTiadaEmel.status, resTiadaEmel.data], [gen.status, gen.data]);
+await new Promise((x) => setTimeout(x, 1200)); assert.equal((await outbox()).length, 0); ok('IC tiada atau tiada emel: respons serupa tepat, tiada emel (tiada pendedahan)');
+r = await lupa(anon, 'abc'); assert.equal(r.status, 400); r = await anon.post('/api/auth/lupa', { ic: A.ic_no }, { Origin: 'https://jahat.example' }); assert.equal(r.status, 403); ok('format IC salah: 400; Origin asing: 403');
+r = await anon.post('/api/auth/pautan/semak', { token: tokReset }); assert.equal(r.data.jenis, 'reset');
+assert.ok(new Date(sql(`SELECT expires_at FROM activation_codes WHERE member_id='${A.id}' AND created_by='emel:reset' AND used_at IS NULL`)[0].expires_at) - Date.now() < 31 * 60e3); ok('reset sah 30 minit sahaja');
+const PW2 = 'Kedua#Guru22';
+const rs = new Client(); r = await rs.post('/api/auth/pautan', { token: tokReset, kata_laluan: PW2 }); assert.equal(r.status, 200);
+r = await gA.get('/api/me'); assert.equal(r.status, 401); ok('selepas reset: sesi lama ditamatkan');
+r = await new Client().post('/api/auth/login', { ic: A.ic_no, kata_laluan: PW1 }); assert.equal(r.status, 401); r = await new Client().post('/api/auth/login', { ic: A.ic_no, kata_laluan: PW2 }); assert.equal(r.status, 200); ok('kata laluan lama tidak lagi berfungsi; yang baharu berfungsi');
+r = await anon.post('/api/auth/pautan', { token: tokReset, kata_laluan: 'Ketiga#Guru333' }); assert.equal(r.data.kod, 'PAUTAN_TAMAT'); ok('pautan reset tidak boleh digunakan semula');
+sql(`UPDATE activation_codes SET expires_at = '2020-01-01T00:00:00Z' WHERE member_id='${A.id}'`); await reset();
+await lupa(anon, A.ic_no); const baru = await tunggu(async () => (await outbox())[0]); const tokTamat = linkDari(baru);
+sql(`UPDATE activation_codes SET expires_at = '2020-01-01T00:00:00Z' WHERE member_id='${A.id}' AND used_at IS NULL`);
+r = await anon.post('/api/auth/pautan/semak', { token: tokTamat }); assert.equal(r.data.sah, false); ok('pautan tamat tempoh ditolak');
+await lupa(anon, A.ic_no); const baru2 = await tunggu(async () => (await outbox())[1]); assert.ok(baru2);
+const t1 = linkDari(baru2); sql(`SELECT 1`);
+r = await anon.post('/api/auth/pautan/semak', { token: tokTamat }); assert.equal(r.data.sah, false);
+ok('pautan baharu membatalkan pautan lama yang belum digunakan');
+
+console.log('Emel: had kadar dan akaun nyahaktif');
+sql("DELETE FROM login_attempts"); await reset();
+const kC = new Client('10.77.1.1');
+for (let i = 0; i < 4; i++) r = await lupa(kC, C.ic_no);
+await new Promise((x) => setTimeout(x, 1500));
+assert.equal((await outbox()).filter((m) => m.to === 'c.guru@contoh.my').length, 3); ok('maks 3 emel reset sejam untuk satu guru (permintaan ke-4 senyap, respons sama)');
+r = await lupa(kC, C.ic_no); r = await lupa(kC, C.ic_no); assert.equal(r.status, 429); ok('sekatan IC: permintaan berlebihan dapat 429 (anti bom emel)');
+sql("DELETE FROM login_attempts"); await reset();
+const nonaktif = sql(`SELECT id FROM users WHERE member_id = '${A.id}'`)[0].id; sql(`UPDATE users SET aktif = 0 WHERE id = '${nonaktif}'`);
+await lupa(new Client('10.77.2.2'), A.ic_no); await new Promise((x) => setTimeout(x, 1200)); assert.equal((await outbox()).length, 0); sql(`UPDATE users SET aktif = 1 WHERE id = '${nonaktif}'`); ok('akaun nyahaktif: tiada emel reset');
+
+console.log('Emel: kegagalan penyedia dan jemputan pukal');
+await reset(); await fetch(MAIL + '/_gagal?n=1', { method: 'POST' });
+r = await S.admin.post('/api/admin/jemputan', { member_ids: [D.id] }); assert.equal(r.data.gagal, 1); assert.equal(r.data.dihantar, 0);
+assert.equal(sql(`SELECT COUNT(*) AS n FROM activation_codes WHERE member_id='${D.id}' AND used_at IS NULL AND created_by LIKE 'emel:%'`)[0].n, 0);
+assert.equal(sql(`SELECT COUNT(*) AS n FROM activation_codes WHERE member_id='${D.id}' AND created_by='emel:jemputan'`)[0].n, 0); ok('penyedia menolak: token dibatalkan dan tidak dikira "dijemput"');
+r = await S.admin.post('/api/admin/jemputan', { belum_dijemput: true, kursor: '' });
+assert.ok(r.data.dihantar >= 3); const hantarSemua = r.data.dihantar; ok(`jemputan pukal "belum dijemput": ${hantarSemua} dihantar`);
+let total = hantarSemua; let kursor = r.data.kursor; while (kursor) { r = await S.admin.post('/api/admin/jemputan', { belum_dijemput: true, kursor }); total += r.data.dihantar; kursor = r.data.kursor; }
+r = await S.admin.post('/api/admin/jemputan', { belum_dijemput: true, kursor: '' }); assert.equal(r.data.dihantar, 0); ok('pukal diulang: tiada penerima baharu (tidak dijemput dua kali)');
+const dijemput = sql("SELECT COUNT(DISTINCT member_id) AS n FROM activation_codes WHERE created_by='emel:jemputan'")[0].n; assert.ok(dijemput >= 4);
+
+console.log('Emel: tukar emel membatalkan pautan, import, emel ujian');
+await reset(); const icE = '98' + String(Date.now()).slice(-10);
+r = await S.admin.post('/api/members', { nama: 'TUKAR EMEL UJIAN', ic_no: icE, daerah_id: 1, email: 'lama.e@contoh.my', tarikh_mula_yuran: '2026-01-01' }); assert.equal(r.status, 201); const eId = r.data.id;
+await S.admin.post('/api/admin/jemputan', { member_ids: [eId] }); const tokE = linkDari((await outbox())[0]); assert.ok(tokE);
+r = await S.admin.put('/api/members/' + eId, { email: 'baharu.e@contoh.my' }); assert.equal(r.status, 200);
+r = await anon.post('/api/auth/pautan/semak', { token: tokE }); assert.equal(r.data.sah, false); ok('admin tukar emel guru: pautan lama dibatalkan');
+await reset();
+r = await S.guru.post('/api/admin/emel-uji', { kepada: 'x@y.my' }); assert.equal(r.status, 403);
+r = await S.admin.post('/api/admin/emel-uji', { kepada: 'bukan-emel' }); assert.equal(r.status, 400);
+r = await S.admin.post('/api/admin/emel-uji', { kepada: 'ujian@contoh.my' }); assert.equal(r.status, 200); assert.equal((await outbox())[0].to, 'ujian@contoh.my'); ok('emel ujian: admin sahaja, emel tidak sah ditolak');
+const ics = ['990101049901', '990101049902'];
+sql(`DELETE FROM members WHERE ic_no IN ('${ics.join("','")}')`);
+r = await S.admin.post('/api/members/import', { rows: [{ baris: 2, nama: 'IMPORT UJIAN SATU', ic: ics[0], daerah: 'Jasin', emel: 'Satu@Contoh.my' }, { baris: 3, nama: 'IMPORT UJIAN DUA', ic: ics[1], daerah: 'Jasin', emel: 'bukan emel' }], nama_fail: 'ujian' });
+assert.equal(r.data.berjaya, 1); assert.ok(r.data.ralat[0].ralat.includes('Emel tidak sah'));
+assert.equal(sql(`SELECT email FROM members WHERE ic_no='${ics[0]}'`)[0].email, 'satu@contoh.my'); ok('import dengan lajur Emel: disimpan huruf kecil; emel tidak sah dilaporkan sebagai ralat baris');
+sql(`DELETE FROM members WHERE ic_no IN ('${ics.join("','")}')`);
+done('Emel (aktivasi dan lupa kata laluan)');

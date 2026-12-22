@@ -1,0 +1,124 @@
+# Manual Ringkas e-Takmir Melaka
+
+Alamat sistem: (isi selepas go-live). Sistem boleh dipasang di telefon seperti aplikasi:
+- **Android (Chrome)**: tekan butang **Pasang** di Dashboard, atau menu ⋮ > Install app.
+- **iPhone (Safari)**: butang Kongsi > **Add to Home Screen**.
+
+Sistem perlukan internet. Data tidak disimpan dalam telefon.
+
+---
+
+## 1. Guru
+
+### Aktifkan akaun (sekali)
+**Cara 1: melalui emel (jika emel anda ada dalam rekod persatuan).**
+1. Terima emel jemputan daripada sistem. Tekan butang **Aktifkan akaun** (pautan sah 7 hari, sekali guna).
+2. Pilih kata laluan (min 8 aksara). Baca dan terima notis privasi.
+
+**Cara 2: dengan kod aktivasi.**
+1. Terima **kod aktivasi 8 aksara** daripada admin melalui WhatsApp. Kod sah 7 hari.
+2. Buka sistem > **Aktifkan akaun dengan kod**. Masukkan No. IC (tanpa sengkang) dan kod.
+3. Tetapkan kata laluan (min 8 aksara). Baca dan terima notis privasi.
+
+Pilihan: **Akaun Saya** > Pautkan Gmail, supaya boleh log masuk dengan butang Google.
+
+### Lupa kata laluan
+Di skrin log masuk, tekan **Lupa kata laluan**, masukkan No. IC. Jika emel anda ada dalam rekod, pautan dihantar (sah 30 minit, sekali guna). Skrin sentiasa memaparkan mesej yang sama, sama ada IC anda berdaftar atau tidak. Jika tiada emel dalam rekod, minta admin kemas kini emel anda atau jana kod aktivasi baharu. Selepas anda tetapkan kata laluan baharu, semua peranti lain dilog keluar.
+
+### Bayar yuran
+1. **Yuran** (Yuran Saya): kotak merah = belum bayar, kuning = menunggu pengesahan, hijau = dibayar, kelabu = dikecualikan.
+2. Pilih bulan (atau **Bayar tahunan** jika semua 12 bulan tahun itu belum dibayar). Jumlah di bawah dikira automatik.
+3. **Bayar**, kemudian pilih:
+   - **Online (FPX)**: isi email dan telefon, pilih bank, bayar. Kembali ke sistem; status dikemas kini sendiri. Jika tab tertutup, buka **Bayaran & Resit** > bayaran itu > **Semak status bayaran**.
+   - **Slip**: pindahkan wang ke akaun persatuan (dipaparkan di skrin), ambil gambar/PDF resit bank, muat naik. Bendahari akan sahkan.
+4. Resit: **Bayaran & Resit** > pilih bayaran > **Resit** > Muat turun PDF.
+
+### Tuntutan
+1. **Tuntutan** > **+ Tuntutan baharu**. Pilih jenis; syarat dan dokumen diperlukan dipaparkan.
+2. Isi tarikh kejadian, butiran, lampirkan dokumen (gambar/PDF, maks 2 MB setiap satu, sehingga 5).
+3. Untuk Masuk Wad/Kematian: tandakan persetujuan data kesihatan.
+4. **Simpan draf** (boleh sambung kemudian) atau **Hantar tuntutan**.
+5. Jika **Dipulangkan** oleh Setiausaha, baca sebabnya, betulkan dan hantar semula.
+
+### Aduan
+**Aduan** > **+ Hantar aduan**. Aduan hanya dilihat YDP, Setiausaha dan Admin. Status dikemas kini di senarai aduan.
+
+### Profil
+**Profil Saya**: kemas kini telefon, email dan gambar. Maklumat lain (nama, IC, daerah) hanya boleh diubah oleh Setiausaha/Admin; maklumkan jika salah.
+
+---
+
+## 2. Bendahari
+
+Bendahari juga guru: semua fungsi guru di atas tersedia.
+
+| Tugas | Skrin | Langkah |
+|-------|-------|---------|
+| Lulus slip | **Kelulusan Bayaran** | Buka slip, semak jumlah dan tarikh dalam penyata bank. **Lulus** (resit dijana automatik) atau **Tolak** dengan sebab. Anda tidak boleh meluluskan bayaran sendiri. |
+| Semak bayaran online | **Callback Bayarcash** | Status "Tidak Sepadan" = jumlah berbeza atau bayaran berganda: semak di portal Bayarcash, buat pulangan wang jika perlu. |
+| Tuntutan | **Tuntutan** (tapis "Menunggu tindakan saya") | Peringkat **Sahkan**: semak status yuran pemohon (dipaparkan di skrin). Peringkat **Rekod bayaran**: selepas YDP lulus dan wang dipindahkan, isi tarikh dan rujukan transaksi. |
+| Laporan | **Laporan** | Kutipan (ikut tarikh/kaedah), tunggakan, resit. Eksport Excel/PDF. |
+| Peringatan tunggakan | **Laporan** > Tunggakan | Butang **WhatsApp** buka mesej sedia ditulis. Mesej hanya dihantar bila anda tekan Hantar dalam WhatsApp. |
+| Kadar yuran | **Kadar Yuran** | Baca sahaja (admin yang ubah). |
+
+Dashboard memaparkan bilangan bayaran menunggu kelulusan, kutipan tahun/bulan ini dan amaran token Bayarcash.
+
+---
+
+## 3. Setiausaha
+
+| Tugas | Skrin | Langkah |
+|-------|-------|---------|
+| Urus guru | **Senarai Guru** | Tambah, ubah maklumat, tukar status (Berhenti/Pencen/Meninggal Dunia) dengan tarikh. Yuran selepas tarikh status dikecualikan automatik. |
+| Import guru | **Import Guru** | Muat turun templat (CSV), isi dalam Excel, pratonton, betulkan ralat, import. |
+| Tuntutan | **Tuntutan** | Peringkat **Semak**: pastikan dokumen lengkap. **Pulang kepada guru** jika tidak lengkap (wajib nyatakan sebab). Anda tidak boleh menyemak tuntutan sendiri. |
+| Aduan | **Aduan** | Tukar status (Baharu > Dalam Semakan > Selesai), tulis catatan dalaman (tidak dilihat pengadu). Setiap kali aduan dibuka direkod dalam audit. |
+| Laporan | **Laporan** | Senarai guru, tunggakan, tuntutan, aduan. |
+
+---
+
+## 4. YDP
+
+- **Tuntutan**: peringkat **Lulus** (isi jumlah diluluskan) atau **Tolak** (wajib sebab).
+- **Aduan**, **Laporan**, **Senarai Guru** (baca), **Jadual Yuran** (baca), **Audit Log**.
+
+---
+
+## 5. Admin
+
+| Tugas | Skrin |
+|-------|-------|
+| Akaun & kod aktivasi, role, nyahaktif | **Urus Pengguna** (jana kod > eksport CSV > hantar melalui WhatsApp) |
+| Kadar yuran & jana jadual | **Kadar Yuran** |
+| Import bayaran lama | **Import Bayaran Lama** |
+| Kecualikan bulan yuran | **Jadual Yuran** > pilih guru > Kecualikan (wajib catatan) |
+| Sambung / uji / putus storan fail Google Drive | **Tetapan** > Storan fail |
+| Maklumat persatuan, akaun bank, nota resit, versi notis privasi, token Bayarcash, add-on | **Tetapan** |
+| Jenis tuntutan (kadar, had, syarat, dokumen) | **Tetapan** > Jenis tuntutan |
+| Semak aktiviti | **Audit Log** |
+| Proses semula callback | **Callback Bayarcash** > Semak & proses semula |
+
+Admin boleh **membaca** tuntutan tetapi tidak meluluskan apa-apa peringkat.
+
+**Jemput guru melalui emel.** Di **Urus Pengguna**, pilih guru (atau tekan **Jemput semua yang belum dijemput**) dan hantar jemputan. Guru dapat pautan sah 7 hari untuk memilih kata laluan sendiri. Status "Dijemput" dipaparkan pada baris guru. Guru tanpa emel tetap diaktifkan dengan kod WhatsApp. Tetapan > Emel menunjukkan berapa guru sudah ada emel.
+
+**Guru lupa kata laluan.** Guru tekan "Lupa kata laluan" di skrin log masuk dan masukkan IC; pautan dihantar ke emel dalam rekod (sah 30 minit). Jika guru tidak terima, semak emel dalam rekod betul (admin atau Setiausaha boleh betulkan) dan minta guru semak folder spam. Pautan lama dibatalkan secara automatik apabila emel dalam rekod ditukar.
+
+Tukar role: role lama tamat serta-merta (pengguna perlu log masuk semula). Admin terakhir tidak boleh diturunkan.
+
+**Storan fail (Google Drive).** Semua gambar, slip dan lampiran disimpan dalam folder `e-Takmir Melaka` di Google Drive akaun persatuan. Jika muncul mesej "Storan fail belum disambung atau kebenaran telah ditarik balik", buka **Tetapan > Storan fail > Sambung semula** dan log masuk dengan **akaun Google persatuan yang sama**. Akaun lain akan ditolak kerana ia tidak boleh membaca fail lama. Jangan ubah nama, kongsi, pindah atau padam folder itu di Drive. Jika terbuang ke Trash, pulihkan (Restore) dari Trash Drive dahulu, kemudian tekan **Uji sambungan**.
+
+---
+
+## 6. Semak resit (awam)
+
+Sesiapa (cth pihak sekolah) boleh semak kesahihan resit di `/#/semak-resit` dengan **kod semakan 10 aksara** yang tercetak pada resit. Hanya no. resit, tarikh, jumlah dan nama bertopeng dipaparkan. Boleh dimatikan di Tetapan.
+
+---
+
+## 7. Soalan lazim
+
+- **"Terlalu banyak percubaan"**: tunggu 15 minit.
+- **Bayaran online berjaya tetapi status masih menunggu**: buka bayaran > **Semak status bayaran**. Sistem juga menyemak sendiri setiap hari; bayaran yang tidak selesai dalam 24 jam dibatalkan dan bulan dilepaskan semula.
+- **Slip ditolak**: baca sebab di butiran bayaran; bulan kembali "belum bayar", hantar semula.
+- **Tiada butang Bayar tahunan**: sebahagian bulan tahun itu sudah dibayar/dikecualikan; bayar ikut bulan.

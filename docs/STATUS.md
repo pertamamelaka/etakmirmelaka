@@ -1,0 +1,95 @@
+# Status Pelaksanaan (ikut 06-IPD.md)
+
+Tarikh: 17/12/2026 · Semua fasa 0 hingga 10.2 siap dan diuji secara tempatan. Tambahan: laman web ahli (pengumuman dan artikel).
+
+Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential sebenar atau keputusan persatuan
+
+## Ringkasan ujian (`npm test`, DB tempatan baharu)
+
+| Suite | Ujian | Keputusan |
+|-------|------:|-----------|
+| Unit Google ID token | 8 kes | ✅ |
+| Fasa 0 Setup | 7 | ✅ |
+| Fasa 1 Auth | 63 | ✅ |
+| Fasa 2 Guru | 35 | ✅ |
+| Fasa 3 Yuran | 43 | ✅ |
+| Fasa 4 Bayaran manual & resit | 30 | ✅ |
+| Fasa 5 Bayarcash (mock API v3) | 27 | ✅ |
+| Fasa 6 Aduan | 14 | ✅ |
+| Fasa 7 Tuntutan & Tetapan | 45 | ✅ |
+| Fasa 8 Laporan, dashboard, audit, cron | 28 | ✅ |
+| Fasa 9 Add-on semak resit & WhatsApp | 14 | ✅ |
+| Storan Google Drive (OAuth, mock Google) | 34 | ✅ |
+| Emel: jemputan dan lupa kata laluan (mock emel) | 36 | ✅ |
+| Emel melalui Gmail API (mock Google) | 25 | ✅ |
+| Laman web ahli: pengumuman dan artikel | 50 | ✅ |
+| Pentest automatik (Fasa 10.2) | 38 | ✅ |
+| **Jumlah** | **519** | ✅ |
+
+Ujian pelayar (Playwright, desktop + Pixel 7): aliran guru bayar slip > bendahari lulus > resit PDF; bayaran online mock > kembali > berjaya; tuntutan guru hantar > SU semak; eksport Excel/PDF; semak resit awam; tiada ralat konsol, tiada skrol mendatar.
+
+Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; matriks satu daerah 22 ms; Yuran Saya 12 ms.
+
+## Laman web ahli (tambahan, 17/12/2026)
+
+- Pelawat tanpa sesi di `/` melihat halaman hadapan awam: pengumuman (disemat di atas), artikel bergambar, maklumat hubungi, akses pantas. Ahli log masuk di `#/log-masuk`.
+- Admin dan SU urus di menu **Laman Web**: draf, terbit, berjadual (tarikh akan datang), tarik balik, sematkan, gambar muka, lampiran (maks 5), pratonton, padam. Semua tindakan diaudit.
+- Draf dan pos berjadual tidak pernah dipulangkan oleh API awam, termasuk fail. Kandungan dipapar dengan textContent (tiada HTML).
+- Jadual baharu: `posts`, `post_files` (24 jadual). Fail dalam folder Drive `laman`.
+- Had: pautan dikongsi ialah `/#/artikel/<slug>`; pratonton WhatsApp memaparkan tajuk umum laman, bukan tajuk artikel.
+
+## Status per fasa
+
+| Fasa | Status | Nota |
+|------|--------|------|
+| 0 Setup | ✅ / ⏳ | Storan fail guna Google Drive API (Cloud Console), bukan Apps Script. Diuji melalui mock Google; belum diuji dengan akaun Google sebenar. |
+| 1 Auth | ✅ / ⏳ | PBKDF2 100k iterasi: ukur CPU sebenar di Workers. Google Sign-In perlu Client ID sebenar. |
+| 2 Guru | ✅ | Senarai, profil, gambar, import (pratonton, ralat per baris, formula dineutralkan). |
+| 3 Yuran | ✅ | Kadar, jana idempotent, matriks, Yuran Saya, pengecualian, import bayaran lama. |
+| 4 Bayaran manual & resit | ✅ | Slip + kelulusan, pengasingan tugas, resit RS-YYYY-NNNNNN atomik, PDF. |
+| 5 Bayarcash | ✅ mock / ⏳ sandbox | Checksum ikut SDK PHP rasmi. Belum diuji dengan sandbox sebenar. |
+| 6 Aduan | ✅ | Bendahari ditolak di server; LIHAT_ADUAN diaudit. |
+| 7 Tuntutan | ✅ / ⏳ | Enjin fleksibel siap; kadar, syarat, aliran akhir masih HOLD (client). |
+| 8 Laporan & dashboard | ✅ | 7 laporan, Excel/PDF, angka dashboard = laporan, audit log, cron harian. |
+| 9 Add-on | ✅ | F-18/F-19 dibina tetapi ikut IPD ia add-on berkuotasi; boleh dimatikan di Tetapan. |
+| 10 Ujian & deploy | ✅ 10.1-10.2 / ⏳ 10.3-10.5 | UAT, deploy production, serahan: lihat `docs/DEPLOY.md`. |
+
+## Keputusan yang dibuat (sila semak dengan persatuan)
+
+1. **CSP `style-src 'unsafe-inline'`** untuk butang Google Sign-In. `script-src` kekal ketat.
+2. **jsPDF 4.2.1, autotable 5.0.9, SheetJS 0.20.3 dihoskan sendiri** dalam `public/vendor` (bukan cdnjs seperti TRD) kerana versi cdnjs SheetJS lama ada CVE dan CSP lebih ketat tanpa CDN.
+3. **Pengasingan tugas**: bendahari tidak boleh meluluskan bayaran sendiri; SU/Bendahari/YDP tidak boleh memproses tuntutan sendiri. Perlukan sekurang-kurangnya **dua orang berperanan bendahari** (cth Penolong Bendahari) atau persatuan terima pengecualian. Ini soalan skop.
+4. **Bayarcash status 5 (ABANDONED)** dipetakan ke Dibatalkan. Bayaran berjaya yang tiba selepas status Gagal/Dibatalkan dituntut semula jika bulan masih kosong; jika bulan sudah dibayar cara lain, ditanda "Tidak Sepadan" untuk pulangan manual.
+5. **Kunci tetapan baharu** (`maklumat_bank`, `bayarcash_token_tamat`, `addon_semak_resit`, `addon_whatsapp`) ditambah sebagai baris dalam jadual `settings` (tiada perubahan skema).
+6. **Import guru** membenarkan baris sah masuk walaupun ada baris ralat (ralat dilaporkan). **Import bayaran** memerlukan pengesahan tanda jika ada ralat.
+7. **Tuntutan**: lampiran wajib sekurang-kurangnya satu sebelum hantar; maksimum 5. Hanya Setiausaha boleh "Pulang"; YDP boleh "Tolak". Persetujuan data kesihatan direkod per pengguna per versi notis.
+8. **Laporan**: IC sentiasa bertopeng dalam laporan/eksport; telefon hanya untuk YDP/SU/Admin (dan Bendahari dalam laporan tunggakan untuk peringatan). Setiap jana/eksport diaudit.
+9. **Tunggakan** = bulan "Belum Bayar" sehingga bulan semasa sahaja (bulan akan datang tidak dikira).
+10. **Kutipan** = bayaran Diluluskan ikut tarikh bayar, termasuk import rekod lama.
+11. **Cron harian** 03:17 waktu Malaysia: padam sesi tamat dan cubaan log masuk lama, semak bayaran online tergantung (>24 jam dibatalkan). Pembersihan audit log >2 tahun (BSD s.8) **belum** diautomasikan; tunggu dasar persatuan.
+12. **Notis privasi** ialah DRAF dan perlu diluluskan persatuan.
+13. **Storan fail: Apps Script diganti dengan Google Drive API** (permintaan pemilik projek: semua konfigurasi Google melalui Cloud Console). Ini menyimpang daripada IPD 0.4 / TRD s.2 yang menyebut Apps Script. Reka bentuk:
+    - Admin tekan **Tetapan > Sambung Google Drive** sekali dengan akaun Google persatuan. Scope `drive.file` sahaja: aplikasi hanya nampak fail/folder yang ia cipta, bukan seluruh Drive.
+    - Refresh token disulitkan AES-GCM dalam jadual `settings` (kunci diterbitkan daripada secret `DRIVE_CLIENT_SECRET`). Salinan D1 sahaja tidak cukup untuk guna token. Token tidak pernah dihantar ke pelayar.
+    - Callback OAuth dilindungi state bertandatangan HMAC + cookie nonce (10 minit) + semakan admin aktif.
+    - Tukar ke akaun Google lain dihalang jika fail sudah wujud (fail lama hanya boleh dibaca akaun asal).
+    - "Padam" fail = pindah ke folder `_arkib` (sama seperti reka bentuk gateway asal).
+    - Kunci `settings` baharu: `drive_token_enc`, `drive_akaun`, `drive_folders` (tiada perubahan skema). Secret baharu `DRIVE_CLIENT_SECRET`; `GATEWAY_URL`/`GATEWAY_SECRET` tidak lagi digunakan.
+14. **Aktivasi dan lupa kata laluan melalui emel** (permintaan pemilik projek; kod WhatsApp kekal sebagai fallback):
+    - Pautan sekali guna dengan token rawak 256-bit; hanya hash SHA-256 disimpan. Jemputan sah 7 hari, reset sah 30 minit. Token dalam fragmen URL (#), bukan query, supaya tidak masuk log pelayan atau Referer.
+    - **Tiada perubahan skema**: token disimpan dalam jadual `activation_codes` sedia ada dengan `created_by` = `emel:jemputan` / `emel:reset`.
+    - Pendaftaran sendiri hanya ke emel yang **sudah ada dalam rekod** (diisi admin/SU atau import). Guru tidak boleh mendaftar dengan emel sendiri hanya dengan IC kerana IC bukan rahsia.
+    - "Lupa kata laluan": respons sama tepat sama ada IC wujud atau tidak (kerja emel dibuat selepas respons), had 5 permintaan/IC dan 15/IP dalam tetingkap sama, serta maksimum 3 emel reset sejam untuk satu guru (anti bom emel). Selepas reset semua sesi lama ditamatkan. Tukar emel dalam rekod membatalkan pautan yang belum digunakan.
+    - Jemputan pukal diproses 20 guru setiap panggilan (had subrequest Worker pelan percuma); skrin Urus Pengguna mengulang automatik.
+    - Penyedia: **Gmail API** (lalai; admin sambung akaun Google di Tetapan > Emel, scope `gmail.send`, tiada secret baharu) atau Resend/Brevo (secrets `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`). **Belum diuji dengan akaun sebenar**; hanya mock.
+    - **Risiko baki:** guru boleh menukar emel sendiri dalam profil (tanpa pengesahan emel baharu). Jika akaun guru dirampas semasa log masuk, penyerang boleh menukar emel ke miliknya. Penambahbaikan seterusnya: sahkan emel baharu melalui pautan sebelum ia dipakai untuk reset.
+
+## Perlu tindakan/keputusan client
+
+- Konfigurasi tuntutan (kadar, had, syarat, dokumen, maksud "Berhenti").
+- Kadar yuran 2020-2027 dan peraturan bayaran tahunan.
+- Senarai guru (Excel) dan rekod bayaran lama.
+- Teks notis privasi, tempoh simpanan data, pegawai perlindungan data.
+- Akaun Bayarcash merchant persatuan, akaun Google persatuan (pemilik projek Cloud Console dan Drive), domain.
+- Emel guru (belum ada dalam data sekarang) dan sambungan emel (Gmail API atau Resend/Brevo); domain disyorkan untuk kebolehhantaran emel jika guna Resend/Brevo.
+- Sama ada F-18/F-19 (add-on) diterima atau dimatikan.

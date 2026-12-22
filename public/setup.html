@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Setup Admin Pertama · e-Takmir Melaka</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<main class="center-page">
+  <div class="card narrow">
+    <h1>Setup Admin Pertama</h1>
+    <p class="muted">Halaman ini hanya berfungsi sekali. Selepas admin dicipta, ia dikunci kekal.</p>
+    <div id="alert" class="alert alert-error hidden" role="alert"></div>
+    <form id="f" novalidate>
+      <div class="field"><label for="token">SETUP_TOKEN <span class="req">*</span></label><input class="input" id="token" type="password" autocomplete="off" required></div>
+      <div class="field"><label for="nama">Nama penuh admin <span class="req">*</span></label><input class="input" id="nama" maxlength="150" required></div>
+      <div class="field"><label for="ic">No. IC admin (12 digit) <span class="req">*</span></label><input class="input" id="ic" inputmode="numeric" maxlength="12" required></div>
+      <button class="btn btn-primary btn-block" id="btn" type="submit">Cipta Admin</button>
+    </form>
+    <div id="done" class="hidden">
+      <div class="alert alert-success">Admin pertama berjaya dicipta.</div>
+      <p>Kata laluan sementara (dipaparkan sekali sahaja):</p>
+      <p><code class="code big" id="pw"></code></p>
+      <ol class="steps">
+        <li>Salin kata laluan ini.</li>
+        <li>Log masuk dengan No. IC dan kata laluan sementara; anda akan diminta menukarnya.</li>
+        <li>Padam secret <code>SETUP_TOKEN</code> di Cloudflare (Worker &gt; Settings &gt; Variables and Secrets).</li>
+      </ol>
+      <a class="btn btn-primary" href="/#/log-masuk">Pergi ke Log Masuk</a>
+    </div>
+  </div>
+</main>
+<script type="module" src="/js/setup.js"></script>
+</body>
+</html>

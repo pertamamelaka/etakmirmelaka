@@ -1,0 +1,20 @@
+{
+  "name": "etakmir-melaka",
+  "version": "1.0.0",
+  "description": "e-Takmir Melaka: Sistem Persatuan Guru Takmir Negeri Melaka",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8787",
+    "db:local": "wrangler d1 execute etakmir --local --file db/schema.sql && wrangler d1 execute etakmir --local --file db/seed.sql",
+    "mock:google": "node tests/mock-google.mjs",
+    "mock:bayarcash": "node tests/mock-bayarcash.mjs",
+    "mock:email": "node tests/mock-email.mjs",
+    "test": "bash tests/run-all.sh",
+    "test:pentest": "node tests/pentest.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  },
+  "type": "module",
+  "private": true
+}
