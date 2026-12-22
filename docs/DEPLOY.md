@@ -91,7 +91,7 @@ Semua bahagian Google dibuat di Cloud Console sahaja. Tiada Apps Script. Satu OA
 
 ## Bahagian G: Masukkan secrets di Cloudflare
 
-Worker > **Settings** > **Variables and Secrets** > **Add** (jenis **Secret**, kecuali `BAYARCASH_ENV` boleh jenis Text):
+Worker > **Settings** > **Variables and Secrets** > **Add** (semua jenis **Secret**, termasuk `BAYARCASH_ENV`; variable jenis Text yang ditambah di dashboard boleh hilang pada deploy seterusnya):
 
 | Nama | Nilai | Dari |
 |------|-------|------|
