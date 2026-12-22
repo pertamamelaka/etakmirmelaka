@@ -12,7 +12,7 @@ export async function health(request, env) {
   // Kod baharu memerlukan migrasi 001 (db/migrasi). 'perlu_migrasi' bermaksud SQL itu belum dijalankan.
   let skema = 'ok';
   try {
-    await env.DB.prepare('SELECT d.dibayar_sen, i.jumlah_sen, p.separa, p.cara FROM fee_dues d, payment_items i, payments p, finance_reports f, expenses e, payment_methods c LIMIT 0').all();
+    await env.DB.prepare('SELECT d.dibayar_sen, i.jumlah_sen, p.separa, p.cara FROM fee_dues d, payment_items i, payments p, finance_reports f, expenses e, payment_methods c, posts q, post_files g LIMIT 0').all();
   } catch { skema = 'perlu_migrasi'; }
   return json({ ok: db === 'ok', status: db === 'ok' ? 'OK' : 'DB_RALAT', db, jadual, skema, masa: new Date().toISOString() }, db === 'ok' ? 200 : 503);
 }

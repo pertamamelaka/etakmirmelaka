@@ -6,6 +6,8 @@ let n = 0; const ok = (t) => { n++; console.log('  ✓', t); };
 const baca = (f) => readFileSync(f, 'utf8');
 const lama = new DatabaseSync(':memory:'); lama.exec(baca('tests/fixtures/schema-lama.sql'));
 lama.exec(`INSERT INTO daerah (id, nama) VALUES (1, 'X') ON CONFLICT DO NOTHING; INSERT INTO members (id, ic_no, nama, daerah_id) VALUES ('m', '800101045001', 'UJIAN', 1)`);
+// Keadaan production 22/12/2026: 22 jadual, jadual laman web belum dicipta.
+lama.exec('DROP TABLE post_files; DROP TABLE posts'); assert.equal(lama.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get().n, 22);
 const due = lama.prepare('INSERT INTO fee_dues (id, member_id, tahun, bulan, jumlah_sen, status, payment_id) VALUES (?,?,?,?,?,?,?)');
 const pay = lama.prepare("INSERT INTO payments (id, rujukan, member_id, kaedah, skop, tahun, jumlah_sen, status) VALUES (?,?,'m','Manual',?,?,?,?)");
 const item = lama.prepare('INSERT INTO payment_items (payment_id, due_id) VALUES (?,?)');
@@ -18,6 +20,6 @@ assert.equal(q('SELECT SUM(dibayar_sen) AS s FROM fee_dues').s, 6500); assert.eq
 assert.throws(() => lama.exec(m), /duplicate column/); assert.equal(q('SELECT SUM(dibayar_sen) AS s FROM fee_dues').s, 6500); ok('jalankan kali kedua: berhenti awal, data tidak berubah');
 const baharu = new DatabaseSync(':memory:'); baharu.exec(baca('db/schema.sql')); baharu.exec(baca('db/seed.sql'));
 const bentuk = (d) => Object.fromEntries(d.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map((t) => [t.name, d.prepare(`PRAGMA table_info(${t.name})`).all().map((c) => `${c.name} ${c.type} ${c.notnull} ${c.dflt_value}`).sort()]));
-assert.deepEqual(bentuk(lama), bentuk(baharu)); ok('skema selepas migrasi = schema.sql');
+assert.deepEqual(bentuk(lama), bentuk(baharu)); ok('dari 22 jadual (keadaan production) kepada skema = schema.sql');
 assert.deepEqual(lama.prepare('SELECT nama FROM payment_methods ORDER BY id').all().map((x) => x.nama), baharu.prepare('SELECT nama FROM payment_methods ORDER BY id').all().map((x) => x.nama)); ok('senarai cara bayaran sama');
 console.log(`\nLULUS ${n} ujian migrasi`);
