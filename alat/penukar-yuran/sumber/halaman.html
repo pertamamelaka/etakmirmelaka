@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Penukar Yuran PDF ke Excel</title>
+<style>
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F6F8F5;color:#1F2A24;margin:0;padding:24px 16px}
+main{max-width:780px;margin:auto}h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}
+section{background:#fff;border:1px solid #D5DED8;border-radius:8px;padding:16px;margin:16px 0}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #1B5E43;background:#1B5E43;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button.b{background:#fff;color:#1B5E43}button:disabled{background:#C9D1CC;border-color:#C9D1CC;cursor:not-allowed}
+input,select{min-height:44px;font:inherit;padding:6px 10px;border:1px solid #D5DED8;border-radius:8px;background:#fff;box-sizing:border-box;max-width:100%}
+label{display:block;font-weight:600;margin:12px 0 4px}.m{color:#5B6B62;font-size:14px}.r{color:#B3261E}.w{color:#B45309}
+.g{display:flex;gap:16px;flex-wrap:wrap}.t{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin:12px 0}
+td,th{border-bottom:1px solid #D5DED8;padding:6px 8px;text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}
+</style></head><body><main>
+<h1>Penukar Yuran PDF ke Excel</h1>
+<p>Tukar PDF senarai yuran lama kepada fail Excel yang boleh diimport ke e-Takmir Melaka. Semua kerja berlaku dalam komputer ini. Halaman ini disekat daripada membuat sebarang sambungan internet, jadi anda boleh tutup WiFi dahulu.</p>
+<section><h2>1. Pilih PDF</h2><input type="file" id="fail" accept="application/pdf" aria-label="PDF senarai yuran"><p id="status" class="m" role="status"></p><p id="ralat" class="r" role="alert"></p></section>
+<section id="hasil" hidden><h2>2. Semak dan muat turun</h2>
+<p><b id="bilahli"></b> ahli, <b id="bilbayar"></b> rekod bayaran, <b id="bilsemak"></b> perkara perlu disemak.</p><p id="amaran" class="w"></p>
+<div class="g"><div><label for="daerah">Daerah</label><select id="daerah"><option value="">Pilih</option><option>Melaka Tengah</option><option>Alor Gajah</option><option>Jasin</option></select></div>
+<div><label for="lalai">Tahun bagi tarikh tanpa tahun (cth 30.11)</label><input id="lalai" type="number" min="2020" max="2027" value="2024"></div></div>
+<div class="t"><table><thead><tr><th>Tahun</th><th>Jelas</th><th>Sebahagian</th><th>Belum</th><th>Bukan ahli</th><th>Berhenti</th><th>?</th></tr></thead><tbody id="jadual"></tbody></table></div>
+<p class="m">Bandingkan bilangan ini dengan PDF asal sebelum teruskan.</p><button id="muat">Muat turun Excel</button></section>
+<section><h2>Tiada PDF?</h2><p>Guna templat kosong dan isi sendiri.</p><button id="templat" class="b">Muat turun templat Excel</button></section>
+</main>
+<!--SKRIP-->
+</body></html>

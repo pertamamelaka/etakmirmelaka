@@ -15,6 +15,7 @@ npx wrangler dev --local --port 8787 --ip 127.0.0.1 --test-scheduled > "$LOG/wra
 trap 'kill $G $M $E $W 2>/dev/null; pkill -f "wrangler dev" 2>/dev/null' EXIT
 for i in $(seq 1 60); do curl -s http://127.0.0.1:8787/api/health >/dev/null && break; sleep 1; done
 FAIL=0
+out=$(node tests/alat.test.mjs 2>&1) && echo "LULUS  alat: $(echo "$out" | grep -E '^LULUS' | tail -1)" || { echo "GAGAL  alat"; echo "$out" | tail -15; FAIL=1; }
 for t in google fasa0 fasa1 fasa2 fasa3 fasa4 fasa5 fasa6 fasa7 fasa8 fasa9 laman drive emel; do
   f=tests/$t.test.mjs
   out=$(node "$f" 2>&1); rc=$?
