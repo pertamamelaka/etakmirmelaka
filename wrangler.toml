@@ -14,7 +14,7 @@ run_worker_first = true
 binding = "DB"
 database_name = "etakmir"
 # Tukar kepada database_id sebenar dari dashboard D1 (bukan rahsia).
-database_id = "f46c3bf6-b0cc-45b9-9cb6-d2ae2578e232"
+database_id = "feb3d887-377d-4eae-97c3-beee9cadc11b"
 
 # Rahsia (JANGAN letak di sini; tetapkan di dashboard atau `wrangler secret put`):
 # GOOGLE_CLIENT_ID, DRIVE_CLIENT_SECRET, BAYARCASH_API_TOKEN, BAYARCASH_API_SECRET_KEY,
