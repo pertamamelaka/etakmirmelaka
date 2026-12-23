@@ -67,7 +67,7 @@ Kontras: teks putih pada #1B5E43 dan #144A35 dan #B3261E dan #1D4ED8 melepasi 4.
   - Belum Bayar / Ditolak / Gagal: merah
   - Dikecualikan / Draf: kelabu
 - **Navigasi**: bar bawah telefon dengan ikon dan teks; sidebar desktop dengan kumpulan (Keahlian, Kewangan, Tuntutan & Aduan, Pentadbiran).
-- **Resit (S-16)**: reka bentuk A5 yang boleh dicetak, kepala dengan nama persatuan dan ruang logo, nombor resit besar, jadual item (tempoh, jumlah), jumlah besar, ruang cop/tandatangan bendahari, kod semakan kecil.
+- **Resit (S-16)**: A4, ikut contoh yang diberi persatuan. Logo penuh kiri atas, "RESIT" dengan no. dan tarikh di kanan, nama/alamat persatuan dan "Terima Daripada", jadual Keterangan (satu baris setiap tahun yuran), jumlah dan cara bayaran di kanan, jadual Transaksi (no. rujukan bayaran), kod semakan pada Catatan.
 - **Skrin status bayaran (S-13)**: ikon besar (jam/semak/silang), tajuk jelas dan satu tindakan seterusnya.
 
 ## 7. Ikon & Imej
