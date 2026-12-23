@@ -141,7 +141,7 @@ export async function importPayments(request, env) {
   if (asal.size) {
     const j = JSON.stringify([...asal]);
     stmts.push(guardStmt(env, `(SELECT COUNT(*) FROM fee_dues d JOIN json_each(?) j ON d.id = json_extract(j.value, '$[0]')
-      WHERE d.status = 'Belum Bayar' AND d.dibayar_sen = json_extract(j.value, '$[1]')) != ?`, [j, asal.size]));
+      WHERE +d.status = 'Belum Bayar' AND d.dibayar_sen = json_extract(j.value, '$[1]')) != ?`, [j, asal.size]));
   }
   valid.forEach((c, i) => {
     const pid = crypto.randomUUID();

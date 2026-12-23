@@ -41,6 +41,8 @@ Admin > **Kadar Yuran**: isi kadar 2020 hingga 2026 (dan 2027 jika sudah diputus
 
 ## 6. Import, ikut susunan
 
+**Had pelan percuma Cloudflare D1:** 100,000 baris tulis sehari, reset 00:00 UTC (8 pagi Malaysia). Setiap index dikira sebagai tulisan tambahan. Bagi kira-kira 270 ahli dan 8 tahun: Jana lebih kurang 119,000 dan Import Bayaran lebih kurang 105,000. Guna Workers Paid semasa import, atau pecahkan mengikut hari. Jika had tercapai, sistem berhenti menulis sehingga reset; muat naik semula fail yang sama selepas itu dan langkau baris yang sudah diimport.
+
 1. **Import Guru** > pilih Excel > pratonton > import.
 2. **Kadar Yuran** > **Jana** bagi setiap tahun. (Setiap kali ahli baharu ditambah selepas itu, tekan **Jana semula**.)
 3. **Import Bayaran Lama** > fail yang sama > **Semak fail**. Baca semua ralat dan amaran. Import tidak boleh dibuat asal.

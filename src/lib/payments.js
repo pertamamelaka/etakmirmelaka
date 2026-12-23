@@ -34,8 +34,9 @@ export function itemsStmt(env, paymentId, items) {
 const guardBaki = (env, paymentId) => guardStmt(env,
   'EXISTS (SELECT 1 FROM payment_items i JOIN fee_dues d ON d.id = i.due_id WHERE i.payment_id = ? AND i.jumlah_sen > d.jumlah_sen - d.dibayar_sen)', [paymentId]);
 
+// "+status": halang SQLite memilih idx_dues_status, yang mengimbas semua bulan Belum Bayar bagi setiap bayaran.
 const TUNTUT = `UPDATE fee_dues SET status = 'Menunggu Pengesahan', payment_id = ?
-  WHERE id IN (SELECT due_id FROM payment_items WHERE payment_id = ?) AND status = 'Belum Bayar' AND member_id = (SELECT member_id FROM payments WHERE id = ?)`;
+  WHERE id IN (SELECT due_id FROM payment_items WHERE payment_id = ?) AND +status = 'Belum Bayar' AND member_id = (SELECT member_id FROM payments WHERE id = ?)`;
 
 /** Tuntut semua bulan bagi bayaran; batch gagal jika ada bulan yang bukan lagi Belum Bayar atau bakinya tidak cukup. */
 function tuntutStmts(env, p, bil) {
@@ -78,7 +79,7 @@ export function terapStmt(env, { paymentId, cara, tarikh, dariStatus, syarat = '
   return env.DB.prepare(
     `UPDATE fee_dues SET dibayar_sen = dibayar_sen + ${BHG}, status = CASE WHEN ${PENUH} THEN 'Dibayar' ELSE 'Belum Bayar' END,
        payment_id = CASE WHEN ${PENUH} THEN ? ELSE NULL END, cara_bayar = ?, tarikh_bayar = ?
-     WHERE id IN (SELECT due_id FROM payment_items WHERE payment_id = ?) AND status = ? AND ${syarat}`
+     WHERE id IN (SELECT due_id FROM payment_items WHERE payment_id = ?) AND +status = ? AND ${syarat}`
   ).bind(paymentId, paymentId, paymentId, paymentId, paymentId, paymentId, cara, tarikh, paymentId, dariStatus, ...binds);
 }
 
