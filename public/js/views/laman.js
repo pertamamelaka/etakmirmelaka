@@ -74,7 +74,7 @@ export async function renderLaman(root, ctx) {
     d.artikel.length ? h('div', { class: 'art-grid' }, d.artikel.map(artikelCard)) : kosong('Belum ada artikel.'));
 
   const i = d.info;
-  pasangHero(hero, i.hero_gambar);
+  pasangHero(hero, i.hero_gambar, i.hero_video);
   const hubungi = [i.alamat, i.telefon_hubungi && `Telefon: ${i.telefon_hubungi}`, i.waktu_operasi].filter(Boolean);
   const kanan = h('aside', { class: 'laman-side' },
     h('section', { class: 'card laman-box' }, h('h3', {}, 'Akses pantas'),

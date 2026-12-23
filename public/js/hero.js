@@ -1,8 +1,11 @@
-// Slaid gambar latar header halaman hadapan. Pautan gambar ditetapkan di Tetapan (hero_gambar, satu pautan sebaris).
+// Latar header halaman hadapan: video (hero_video) atau slaid gambar (hero_gambar, satu pautan sebaris). Kedua-duanya ditetapkan di Tetapan.
 // Gambar yang gagal dimuatkan dilangkau; tanpa gambar, header kekal hijau. Teks header tidak bergerak.
 import { h } from './ui.js';
 import { icon } from './icons.js';
 
+// Video header. Setiap id perlukan empat fail dalam public/video (had Cloudflare 25 MiB sefail):
+//   <id>.mp4 dan <id>.jpg (melintang), <id>-telefon.mp4 dan <id>-telefon.jpg (menegak)
+export const VIDEO_HERO = [{ id: 'masjid-al-azim', nama: 'Masjid Al Azim, Menara Taming Sari dan A Famosa (animasi 12 saat)' }];
 const SELANG = 6000; // ms bagi setiap gambar (animasi titik dalam CSS guna --hero-selang)
 
 export function pautanHero(teks) {
@@ -19,7 +22,8 @@ export function muatGambar(url) {
   });
 }
 
-export async function pasangHero(hero, teks) {
+export async function pasangHero(hero, teks, video) {
+  if (VIDEO_HERO.some((v) => v.id === video) && await pasangVideo(hero, video)) return;
   const urls = pautanHero(teks);
   if (!urls.length) return;
   const muat = urls.map(muatGambar);
@@ -38,6 +42,41 @@ export async function pasangHero(hero, teks) {
   if (!lain.length || !hero.isConnected) return;
   for (const img of lain) { const s = bingkai(img); slaid.push(s); pentas.append(s); }
   kawal(hero, slaid);
+}
+
+/** Poster dipapar dahulu; video dimuat selepas laman siap. Pulangkan false jika poster gagal (guna gambar biasa). */
+async function pasangVideo(hero, id) {
+  const asas = `/video/${id}${matchMedia('(max-width: 700px) and (orientation: portrait)').matches ? '-telefon' : ''}`;
+  const poster = await muatGambar(asas + '.jpg');
+  if (!poster) return false;
+  if (!hero.isConnected) return true;
+  const bingkai = h('div', { class: 'hero-slaid aktif' }, poster);
+  hero.prepend(h('div', { class: 'hero-pentas', 'aria-hidden': 'true' }, bingkai));
+  hero.classList.add('ada-gambar', 'ada-video');
+  // Kurang gerakan atau jimat data: kekal dengan poster.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return true;
+  if (document.readyState !== 'complete') await new Promise((ok) => addEventListener('load', ok, { once: true }));
+  // Dimuat penuh sebagai blob kerana fail statik Cloudflare tidak menyokong permintaan Range yang diperlukan Safari.
+  let url;
+  try { const r = await fetch(asas + '.mp4'); if (!r.ok) return true; url = URL.createObjectURL(await r.blob()); } catch { return true; }
+  if (!hero.isConnected) { URL.revokeObjectURL(url); return true; }
+  const vid = h('video', { playsinline: true, tabindex: '-1', disablepictureinpicture: true });
+  vid.muted = true; vid.defaultMuted = true; vid.loop = true; vid.src = url;
+  let jeda = false; let nampak = true;
+  const btn = h('button', { type: 'button', class: 'hero-btn', onclick: () => { jeda = !jeda; segerak(); } });
+  const bar = h('div', { class: 'laman-wrap hero-bar' }, btn);
+  function segerak() {
+    btn.replaceChildren(icon(jeda ? 'main' : 'jeda', 16)); btn.setAttribute('aria-label', jeda ? 'Main video latar' : 'Hentikan video latar');
+    if (jeda || !nampak || document.hidden) vid.pause(); else vid.play().catch(() => {}); // autoplay disekat: poster kekal
+  }
+  // Berhenti bila header di luar skrin atau tab tersembunyi; lepaskan fail bila halaman bertukar.
+  const io = new IntersectionObserver(([e]) => { nampak = e.isIntersecting; if (hero.isConnected) segerak(); else tamat(); });
+  const onTab = () => (hero.isConnected ? segerak() : tamat());
+  function tamat() { io.disconnect(); document.removeEventListener('visibilitychange', onTab); vid.pause(); vid.removeAttribute('src'); URL.revokeObjectURL(url); }
+  vid.addEventListener('playing', () => { vid.classList.add('sedia'); if (!bar.isConnected) { hero.append(bar); hero.classList.add('ada-slaid'); } }, { once: true });
+  vid.addEventListener('error', () => { bar.remove(); vid.remove(); tamat(); }, { once: true });
+  bingkai.append(vid); io.observe(hero); document.addEventListener('visibilitychange', onTab); segerak();
+  return true;
 }
 
 function kawal(hero, slaid) {

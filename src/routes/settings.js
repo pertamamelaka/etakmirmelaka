@@ -19,6 +19,7 @@ const KUNCI = {
   waktu_operasi: { max: 150 },
   tentang_persatuan: { max: 2000, baris: true },
   hero_gambar: { max: 4000, baris: true, sah: semakPautanGambar }, // pautan gambar header, satu sebaris
+  hero_video: { max: 60, re: /^[a-z0-9]+(-[a-z0-9]+)*$/ }, // nama fail dalam public/video (senarai: VIDEO_HERO dalam public/js/hero.js)
   min_separa_sen: { max: 6, re: /^\d{1,6}$/, lalai: '1000' }, // bayaran sebahagian minimum (sen)
   addon_semak_resit: { max: 1, re: /^[01]$/, lalai: '1' },
   addon_whatsapp: { max: 1, re: /^[01]$/, lalai: '1' },

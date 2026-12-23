@@ -96,6 +96,14 @@ r = await S.admin.put('/api/settings', { hero_gambar: ' https://contoh.my/a.jpg 
 r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.hero_gambar, 'https://contoh.my/a.jpg\nhttps://contoh.my/b.jpg?x=1'); ok('pautan dikemaskan dan dipapar kepada awam');
 r = await S.admin.put('/api/settings', { hero_gambar: '' }); assert.equal(r.status, 200); r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.hero_gambar, ''); ok('kosong: kembali kepada header biasa');
 
+console.log('Laman: video header');
+for (const x of ['../rahsia', 'https://contoh.my/a.mp4', 'a b', 'A', 'a-', 'a_b']) { r = await S.admin.put('/api/settings', { hero_video: x }); assert.equal(r.status, 400, x); } ok('selain nama fail ringkas: 400');
+r = await S.su.put('/api/settings', { hero_video: 'masjid-al-azim' }); assert.equal(r.status, 403); ok('SU tidak boleh ubah video header');
+r = await S.admin.put('/api/settings', { hero_video: 'masjid-al-azim' }); assert.equal(r.status, 200); r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.hero_video, 'masjid-al-azim'); ok('video dipilih dan dipapar kepada awam');
+{ const { VIDEO_HERO } = await import('../public/js/hero.js'); const { statSync } = await import('node:fs');
+  for (const v of VIDEO_HERO) for (const s of ['.mp4', '.jpg', '-telefon.mp4', '-telefon.jpg']) assert.ok(statSync(new URL(`../public/video/${v.id}${s}`, import.meta.url)).size < 25 * 1024 * 1024, v.id + s); ok('setiap video ada empat fail, bawah 25 MiB'); }
+r = await S.admin.put('/api/settings', { hero_video: '' }); assert.equal(r.status, 200); r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.hero_video, ''); ok('kosong: tiada video');
+
 console.log('Laman: halaman SPA');
 r = await S.anon.get('/'); assert.equal(r.status, 200); assert.match(r.text, /app\.js/); ok('/ masih menghidang SPA (laman dipapar oleh app.js)');
 

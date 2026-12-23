@@ -17,7 +17,7 @@ export const KATEGORI = {
 };
 const MAX_LAMPIRAN = 5;
 const PER_PAGE = 10;
-const LAMAN_KUNCI = ['nama_persatuan', 'no_pendaftaran', 'alamat', 'telefon_hubungi', 'emel_hubungi', 'waktu_operasi', 'tentang_persatuan', 'hero_gambar'];
+const LAMAN_KUNCI = ['nama_persatuan', 'no_pendaftaran', 'alamat', 'telefon_hubungi', 'emel_hubungi', 'waktu_operasi', 'tentang_persatuan', 'hero_gambar', 'hero_video'];
 
 // Syarat "boleh dilihat awam": terbit dan tarikh terbit sudah tiba.
 const AWAM = "p.status = 'terbit' AND p.terbit_pada IS NOT NULL AND p.terbit_pada <= ?";

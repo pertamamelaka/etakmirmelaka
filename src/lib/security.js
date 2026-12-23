@@ -9,6 +9,8 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   // https: untuk gambar header laman (pautan luar yang ditetapkan admin di Tetapan). Gambar sahaja, bukan skrip.
   "img-src 'self' data: blob: https:",
+  // Video header: fail sendiri dalam /video, dimuat sebagai blob (lihat public/js/hero.js).
+  "media-src 'self' blob:",
   "font-src 'self'",
   "connect-src 'self' https://accounts.google.com/gsi/",
   "frame-src https://accounts.google.com/gsi/",

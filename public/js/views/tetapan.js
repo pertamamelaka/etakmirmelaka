@@ -1,7 +1,7 @@
 // S-27 Tetapan Sistem (admin): storan Google Drive, maklumat persatuan, resit, bank, notis privasi, token Bayarcash, jenis tuntutan.
 import { h, mount, alertBox, busy, toast, badge, field, modal } from '../ui.js';
 import { api } from '../api.js';
-import { muatGambar } from '../hero.js';
+import { muatGambar, VIDEO_HERO } from '../hero.js';
 import { rmText } from './kadar-yuran.js';
 
 const MEDAN = [
@@ -29,7 +29,7 @@ export async function renderTetapan(main, ctx) {
     h('textarea', { class: 'input', id: tentangId, rows: 4, maxlength: 2000 }, d.settings.tentang_persatuan || ''),
     h('div', { class: 'caption' }, 'Perenggan ringkas di halaman hadapan. Dipapar kepada orang awam.'));
   tentang.key = 'tentang_persatuan'; tentang.input = tentang.querySelector('textarea');
-  fields.push(tentang, medanGambar(d.settings.hero_gambar));
+  fields.push(tentang, medanVideo(d.settings.hero_video), medanGambar(d.settings.hero_gambar));
   const minAnsur = field({ label: 'Bayaran sebahagian minimum (RM)', name: 'min_separa', attrs: { inputmode: 'decimal', value: (Number(d.settings.min_separa_sen || 1000) / 100).toFixed(2) }, hint: 'Jumlah paling rendah ahli boleh bayar setiap kali. Bendahari yang merekod kutipan tidak terikat dengan had ini.' });
   const versiAsal = d.settings.versi_notis_privasi;
   const save = h('button', { class: 'btn btn-primary', type: 'submit' }, 'Simpan tetapan');
@@ -62,6 +62,16 @@ export async function renderTetapan(main, ctx) {
     h('section', { class: 'card mt' }, h('div', { class: 'page-head' }, h('h2', {}, 'Jenis tuntutan'), h('button', { class: 'btn btn-primary btn-sm', onclick: () => typeModal(null, loadTypes) }, '+ Jenis baharu')),
       h('p', { class: 'caption' }, 'Jenis yang sudah digunakan tidak boleh dipadam; nyahaktifkan sahaja. Kadar dan syarat ikut keputusan persatuan.'), list));
   loadTypes();
+}
+
+/** Video header laman: pilihan daripada fail yang sudah ada dalam sistem (public/video). */
+function medanVideo(nilai) {
+  const input = h('select', { class: 'input', id: 'f-hero-video' }, h('option', { value: '' }, 'Tiada video'), VIDEO_HERO.map((v) => h('option', { value: v.id }, v.nama)));
+  input.value = VIDEO_HERO.some((v) => v.id === nilai) ? nilai : '';
+  const el = h('div', { class: 'field' }, h('label', { for: 'f-hero-video' }, 'Video header (laman web)'), input,
+    h('div', { class: 'caption' }, 'Main tanpa bunyi dan berulang. Jika video dipilih, gambar header di bawah tidak dipapar.'));
+  el.key = 'hero_video'; el.input = input;
+  return el;
 }
 
 /** Pautan gambar header laman (satu sebaris) dengan pratonton supaya pautan yang tidak berfungsi dikesan sebelum disimpan. */
