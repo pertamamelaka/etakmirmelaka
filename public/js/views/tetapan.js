@@ -1,6 +1,7 @@
 // S-27 Tetapan Sistem (admin): storan Google Drive, maklumat persatuan, resit, bank, notis privasi, token Bayarcash, jenis tuntutan.
 import { h, mount, alertBox, busy, toast, badge, field, modal } from '../ui.js';
 import { api } from '../api.js';
+import { muatGambar } from '../hero.js';
 import { rmText } from './kadar-yuran.js';
 
 const MEDAN = [
@@ -28,7 +29,7 @@ export async function renderTetapan(main, ctx) {
     h('textarea', { class: 'input', id: tentangId, rows: 4, maxlength: 2000 }, d.settings.tentang_persatuan || ''),
     h('div', { class: 'caption' }, 'Perenggan ringkas di halaman hadapan. Dipapar kepada orang awam.'));
   tentang.key = 'tentang_persatuan'; tentang.input = tentang.querySelector('textarea');
-  fields.push(tentang);
+  fields.push(tentang, medanGambar(d.settings.hero_gambar));
   const minAnsur = field({ label: 'Bayaran sebahagian minimum (RM)', name: 'min_separa', attrs: { inputmode: 'decimal', value: (Number(d.settings.min_separa_sen || 1000) / 100).toFixed(2) }, hint: 'Jumlah paling rendah ahli boleh bayar setiap kali. Bendahari yang merekod kutipan tidak terikat dengan had ini.' });
   const versiAsal = d.settings.versi_notis_privasi;
   const save = h('button', { class: 'btn btn-primary', type: 'submit' }, 'Simpan tetapan');
@@ -61,6 +62,30 @@ export async function renderTetapan(main, ctx) {
     h('section', { class: 'card mt' }, h('div', { class: 'page-head' }, h('h2', {}, 'Jenis tuntutan'), h('button', { class: 'btn btn-primary btn-sm', onclick: () => typeModal(null, loadTypes) }, '+ Jenis baharu')),
       h('p', { class: 'caption' }, 'Jenis yang sudah digunakan tidak boleh dipadam; nyahaktifkan sahaja. Kadar dan syarat ikut keputusan persatuan.'), list));
   loadTypes();
+}
+
+/** Pautan gambar header laman (satu sebaris) dengan pratonton supaya pautan yang tidak berfungsi dikesan sebelum disimpan. */
+function medanGambar(nilai) {
+  const input = h('textarea', { class: 'input', id: 'f-hero', rows: 4, maxlength: 4000, spellcheck: 'false', placeholder: 'https://contoh.com/gambar-1.jpg\nhttps://contoh.com/gambar-2.jpg' }, nilai || '');
+  const pratonton = h('div', { class: 'hero-pratonton', 'aria-live': 'polite' });
+  const el = h('div', { class: 'field' }, h('label', { for: 'f-hero' }, 'Gambar header (laman web)'), input,
+    h('div', { class: 'caption' }, 'Satu pautan sebaris, maksimum 6. Lebih daripada satu akan bertukar sendiri dari kanan ke kiri. Guna pautan terus ke fail gambar (https), melintang sekitar 1920 x 700, bawah 300 KB. Kosongkan untuk header hijau biasa.'), pratonton);
+  let giliran = 0; let t = null;
+  function lukis() {
+    const g = ++giliran;
+    const urls = input.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 6);
+    pratonton.replaceChildren(...urls.map((u, i) => {
+      const kotak = h('div', { class: 'hero-pra' }, h('span', { class: 'caption' }, 'Memuatkan...'));
+      const gagal = (m) => { kotak.classList.add('gagal'); kotak.replaceChildren(h('span', {}, `Gambar ${i + 1}: ${m}`)); };
+      if (!/^https:\/\//i.test(u)) gagal('mesti bermula dengan https://');
+      else muatGambar(u).then((img) => { if (g !== giliran) return; if (!img) return gagal('tidak dapat dibuka'); img.alt = `Gambar ${i + 1}`; kotak.replaceChildren(img); });
+      return kotak;
+    }));
+  }
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(lukis, 500); });
+  lukis();
+  el.key = 'hero_gambar'; el.input = input;
+  return el;
 }
 
 /** Senarai ringkas (cara bayaran, kategori belanja): tambah dan hidup/matikan. Tiada padam kerana rekod lama merujuknya. */

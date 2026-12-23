@@ -2,6 +2,7 @@
 // Data dibaca dari /api/public/* (hanya pos yang sudah terbit). Teks dipapar dengan textContent.
 import { h, clear, toast } from '../ui.js';
 import { api } from '../api.js';
+import { pasangHero } from '../hero.js';
 import { renderKandungan, postMeta, saizText } from '../kandungan.js';
 
 const LABEL = { pengumuman: 'Pengumuman', artikel: 'Artikel' };
@@ -73,6 +74,7 @@ export async function renderLaman(root, ctx) {
     d.artikel.length ? h('div', { class: 'art-grid' }, d.artikel.map(artikelCard)) : kosong('Belum ada artikel.'));
 
   const i = d.info;
+  pasangHero(hero, i.hero_gambar);
   const hubungi = [i.alamat, i.telefon_hubungi && `Telefon: ${i.telefon_hubungi}`, i.waktu_operasi].filter(Boolean);
   const kanan = h('aside', { class: 'laman-side' },
     h('section', { class: 'card laman-box' }, h('h3', {}, 'Akses pantas'),

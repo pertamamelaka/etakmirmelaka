@@ -48,6 +48,7 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 
 - Pelawat tanpa sesi di `/` melihat halaman hadapan awam: pengumuman (disemat di atas), artikel bergambar, maklumat hubungi, akses pantas. Ahli log masuk di `#/log-masuk`.
 - Admin dan SU urus di menu **Laman Web**: draf, terbit, berjadual (tarikh akan datang), tarik balik, sematkan, gambar muka, lampiran (maks 5), pratonton, padam. Semua tindakan diaudit.
+- Gambar header halaman hadapan: Admin letak pautan https (satu sebaris, maks 6) di **Tetapan**. Lebih daripada satu gambar bertukar sebagai slaid. Untuk ini CSP `img-src` membenarkan `https:`.
 - Draf dan pos berjadual tidak pernah dipulangkan oleh API awam, termasuk fail. Kandungan dipapar dengan textContent (tiada HTML).
 - Jadual baharu: `posts`, `post_files` (24 jadual). Fail dalam folder Drive `laman`.
 - Had: pautan dikongsi ialah `/#/artikel/<slug>`; pratonton WhatsApp memaparkan tajuk umum laman, bukan tajuk artikel.

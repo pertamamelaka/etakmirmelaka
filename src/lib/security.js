@@ -7,7 +7,8 @@ const CSP = [
   // 'unsafe-inline' untuk STYLE sahaja: skrip Google Sign-In menyuntik gaya inline pada butang.
   // Skrip kekal ketat (tiada unsafe-inline); data pengguna dipapar dengan textContent.
   "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-  "img-src 'self' data: blob:",
+  // https: untuk gambar header laman (pautan luar yang ditetapkan admin di Tetapan). Gambar sahaja, bukan skrip.
+  "img-src 'self' data: blob: https:",
   "font-src 'self'",
   "connect-src 'self' https://accounts.google.com/gsi/",
   "frame-src https://accounts.google.com/gsi/",

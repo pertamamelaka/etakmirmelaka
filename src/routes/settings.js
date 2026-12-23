@@ -18,10 +18,25 @@ const KUNCI = {
   emel_hubungi: { max: 120, re: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
   waktu_operasi: { max: 150 },
   tentang_persatuan: { max: 2000, baris: true },
+  hero_gambar: { max: 4000, baris: true, sah: semakPautanGambar }, // pautan gambar header, satu sebaris
   min_separa_sen: { max: 6, re: /^\d{1,6}$/, lalai: '1000' }, // bayaran sebahagian minimum (sen)
   addon_semak_resit: { max: 1, re: /^[01]$/, lalai: '1' },
   addon_whatsapp: { max: 1, re: /^[01]$/, lalai: '1' },
 };
+
+const MAX_GAMBAR = 6;
+/** Satu pautan https sebaris. Pulangkan teks yang dikemaskan atau lontar ralat yang menyebut baris berkenaan. */
+function semakPautanGambar(teks) {
+  const baris = String(teks ?? '').split(/\r\n?|\n/).map((x) => x.trim()).filter(Boolean);
+  if (baris.length > MAX_GAMBAR) throw bad(`Maksimum ${MAX_GAMBAR} gambar header.`);
+  return baris.map((b, i) => {
+    let u = null;
+    try { u = new URL(b); } catch { /* ralat di bawah */ }
+    if (!u || u.protocol !== 'https:' || u.username || u.password || /\s/.test(b)) throw bad(`Pautan gambar ${i + 1} tidak sah. Ia mesti bermula dengan https://`);
+    if (u.href.length > 600) throw bad(`Pautan gambar ${i + 1} terlalu panjang (maksimum 600 aksara).`);
+    return u.href;
+  }).join('\n');
+}
 
 export async function getSettings(request, env) {
   await requireAuth(request, env, ['admin']);
@@ -37,7 +52,7 @@ export async function putSettings(request, env) {
   const stmts = []; const ubah = [];
   for (const [k, rule] of Object.entries(KUNCI)) {
     if (b[k] === undefined) continue;
-    const v = rule.baris
+    const v = rule.sah ? rule.sah(b[k]) : rule.baris
       ? String(b[k] ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, rule.max)
       : noFormula(b[k]).slice(0, rule.max);
     if (rule.wajib && !v) throw bad(`Medan ${k} wajib.`);

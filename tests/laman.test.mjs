@@ -88,6 +88,14 @@ r = await S.admin.put('/api/settings', { telefon_hubungi: '06-1234567', emel_hub
 r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.telefon_hubungi, '06-1234567'); assert.equal(r.data.info.emel_hubungi, 'urusetia@contoh.my'); assert.equal(r.data.info.tentang_persatuan, 'Baris satu.\n\nBaris dua.'); ok('maklumat hubungi dan tentang (baris baru kekal) di halaman hadapan');
 assert.ok(!('maklumat_bank' in r.data.info) && !('drive_token_enc' in r.data.info)); ok('halaman hadapan tidak dedahkan tetapan lain');
 
+console.log('Laman: gambar header (pautan)');
+for (const x of ['http://contoh.my/a.jpg', 'javascript:alert(1)', 'data:image/png;base64,AAAA', 'gambar.jpg', 'https://a:b@contoh.my/a.jpg', 'https://contoh.my/a b.jpg', 'https://contoh.my/' + 'a'.repeat(700), Array(7).fill('https://contoh.my/a.jpg').join('\n')]) { r = await S.admin.put('/api/settings', { hero_gambar: x }); assert.equal(r.status, 400, x.slice(0, 40)); }
+ok('bukan https, ada kelayakan/ruang, terlalu panjang atau lebih 6 pautan: 400');
+r = await S.su.put('/api/settings', { hero_gambar: 'https://contoh.my/a.jpg' }); assert.equal(r.status, 403); ok('SU tidak boleh ubah gambar header');
+r = await S.admin.put('/api/settings', { hero_gambar: ' https://contoh.my/a.jpg \r\n\r\nhttps://contoh.my/b.jpg?x=1' }); assert.equal(r.status, 200);
+r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.hero_gambar, 'https://contoh.my/a.jpg\nhttps://contoh.my/b.jpg?x=1'); ok('pautan dikemaskan dan dipapar kepada awam');
+r = await S.admin.put('/api/settings', { hero_gambar: '' }); assert.equal(r.status, 200); r = await S.anon.get('/api/public/laman'); assert.equal(r.data.info.hero_gambar, ''); ok('kosong: kembali kepada header biasa');
+
 console.log('Laman: halaman SPA');
 r = await S.anon.get('/'); assert.equal(r.status, 200); assert.match(r.text, /app\.js/); ok('/ masih menghidang SPA (laman dipapar oleh app.js)');
 
