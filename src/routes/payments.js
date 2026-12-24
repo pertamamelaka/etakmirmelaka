@@ -103,9 +103,10 @@ export async function approvePayment(request, env, id) {
   if (!p) throw notFound('Bayaran tidak dijumpai.');
   if (p.member_id === s.member_id) throw forbidden('Anda tidak boleh meluluskan bayaran sendiri. Minta Bendahari lain.', 'PENGASINGAN_TUGAS');
   if (p.status !== 'Menunggu Kelulusan') throw new HttpError(409, 'SUDAH_DIPROSES', 'Bayaran ini sudah diproses.');
-  await env.DB.batch(finalizeStmts(env, { paymentId: id, fromStatus: 'Menunggu Kelulusan', byUserId: s.user_id, ip: s.ip }));
-  const r = await env.DB.prepare('SELECT r.no_resit FROM receipts r JOIN payments p ON p.id = r.payment_id WHERE r.payment_id = ? AND p.status = ? AND p.disemak_oleh = ?').bind(id, 'Diluluskan', s.user_id).first();
-  if (!r) throw new HttpError(409, 'SUDAH_DIPROSES', 'Bayaran ini sudah diproses oleh pengguna lain.');
+  const res = await env.DB.batch(finalizeStmts(env, { paymentId: id, fromStatus: 'Menunggu Kelulusan', byUserId: s.user_id, ip: s.ip }));
+  // Dua permintaan serentak (termasuk tekan dua kali oleh orang yang sama): hanya satu yang memuktamadkan.
+  if (res[res.length - 1].meta.changes !== 1) throw new HttpError(409, 'SUDAH_DIPROSES', 'Bayaran ini sudah diproses.');
+  const r = await env.DB.prepare('SELECT no_resit FROM receipts WHERE payment_id = ?').bind(id).first();
   return json({ ok: true, no_resit: r.no_resit });
 }
 

@@ -52,8 +52,8 @@ r = await S.bendahari.post(`/api/payments/${p1}/lulus`, {}); assert.equal(r.stat
 st = sql(`SELECT status, cara_bayar, tarikh_bayar FROM fee_dues WHERE payment_id='${p1}'`); assert.ok(st.every((x) => x.status === 'Dibayar' && x.cara_bayar === 'Bulanan' && x.tarikh_bayar === today));
 ok(`lulus: resit ${rs1}, 3 bulan Dibayar`);
 r = await S.bendahari.post(`/api/payments/${p1}/lulus`, {}); assert.equal(r.status, 409); assert.equal(sql(`SELECT COUNT(*) AS n FROM receipts WHERE payment_id='${p1}'`)[0].n, 1); ok('lulus kali kedua: 409, satu resit sahaja');
-const [a1, a2] = await Promise.all([S.bendahari.post(`/api/payments/${pSerentak}/lulus`, {}), S.bendahari.post(`/api/payments/${pSerentak}/lulus`, {})]);
-assert.deepEqual([a1.status, a2.status].sort(), [200, 409]); assert.equal(sql(`SELECT COUNT(*) AS n FROM receipts WHERE payment_id='${pSerentak}'`)[0].n, 1);
+const aa = await Promise.all(Array.from({ length: 6 }, () => S.bendahari.post(`/api/payments/${pSerentak}/lulus`, {})));
+assert.deepEqual(aa.map((x) => x.status).sort(), [200, 409, 409, 409, 409, 409]); assert.equal(sql(`SELECT COUNT(*) AS n FROM audit_log WHERE entiti_id='${pSerentak}' AND tindakan='LULUS_BAYARAN'`)[0].n, 1); assert.equal(sql(`SELECT COUNT(*) AS n FROM receipts WHERE payment_id='${pSerentak}'`)[0].n, 1);
 const nos = sql('SELECT no_resit FROM receipts ORDER BY no_resit').map((x) => Number(x.no_resit.slice(-6)));
 assert.equal(new Set(nos).size, nos.length); assert.equal(nos[nos.length - 1] - nos[nos.length - 2], 1); ok('lulus serentak: satu berjaya, no. resit unik dan berturutan');
 

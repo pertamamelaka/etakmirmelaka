@@ -86,6 +86,7 @@ export function terapStmt(env, { paymentId, cara, tarikh, dariStatus, syarat = '
 /**
  * Muktamadkan bayaran: status -> Diluluskan, due -> Dibayar, jana resit (no. siri atomik + kod semakan).
  * Hanya berkesan jika status semasa = fromStatus (panggilan berulang tidak buat apa-apa).
+ * Kenyataan terakhir (audit) mengubah 1 baris hanya jika panggilan ini yang memuktamadkan bayaran.
  */
 export function finalizeStmts(env, { paymentId, fromStatus, byUserId, ip, tindakan = 'LULUS_BAYARAN', tarikhBayar = null }) {
   const tahun = myYear();
@@ -110,7 +111,7 @@ export function finalizeStmts(env, { paymentId, fromStatus, byUserId, ip, tindak
       `UPDATE payments SET status = 'Diluluskan', disemak_oleh = ?, disemak_pada = strftime('%Y-%m-%dT%H:%M:%SZ','now'),
          tarikh_bayar = COALESCE(tarikh_bayar, ?, ?) WHERE id = ? AND status = ?`
     ).bind(byUserId, tarikhBayar, today, paymentId, fromStatus),
-    auditStmt(env, { user_id: byUserId === 'SISTEM' ? null : byUserId, tindakan, entiti: 'payments', entiti_id: paymentId, ringkasan: `dari ${fromStatus}`, ip }),
+    auditStmt(env, { user_id: byUserId === 'SISTEM' ? null : byUserId, tindakan, entiti: 'payments', entiti_id: paymentId, ringkasan: `dari ${fromStatus}`, ip, jikaBerubah: true }),
   ];
 }
 
