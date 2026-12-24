@@ -8,20 +8,31 @@ function sql(s, y) {
   return s.replaceAll(':y', String(Number(y)));
 }
 
-/** Kenyataan jana jadual untuk satu tahun (semua guru, atau satu guru). Tahun mesti ada kadar bulanan. */
-export function generateStmt(env, tahun, kadarBulananSen, memberId = null, daerahId = null) {
+/**
+ * Jumlah satu bulan sebagai ungkapan SQL. Kadar bulanan pilihan: jika tiada (atau 0), kadar tahunan dibahagi kepada 12 bulan,
+ * jumlahnya tepat hingga sen (sama dengan `bahagian` dalam lib/peruntukan.js). CAST: nombor D1 diikat sebagai REAL.
+ */
+export function jumlahBulan(kadar, bulan) {
+  if (kadar.kadar_bulanan_sen > 0) return { sql: 'CAST(? AS INTEGER)', binds: [kadar.kadar_bulanan_sen] };
+  const t = Number(kadar.kadar_tahunan_sen);
+  return { sql: `(CAST(? AS INTEGER) * ${bulan} / 12 - CAST(? AS INTEGER) * (${bulan} - 1) / 12)`, binds: [t, t] };
+}
+
+/** Kenyataan jana jadual untuk satu tahun (semua guru, atau satu guru). kadar: baris fee_rates; kadar tahunan mesti ada. */
+export function generateStmt(env, tahun, kadar, memberId = null, daerahId = null) {
   const y = Number(tahun);
   if (!Number.isInteger(y) || y < 2020 || y > 2100) throw new Error('tahun tidak sah');
+  const j = jumlahBulan(kadar, 'b.value');
   const q = sql(
     `INSERT OR IGNORE INTO fee_dues (id, member_id, tahun, bulan, jumlah_sen, status)
      SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)),2) || '-' ||
             substr('89ab', 1 + (abs(random()) % 4), 1) || substr(hex(randomblob(2)),2) || '-' || hex(randomblob(6))),
-            m.id, :y, b.value, ?, 'Belum Bayar'
+            m.id, :y, b.value, ${j.sql}, 'Belum Bayar'
        FROM members m, ${MONTHS} b
       WHERE ${IN_RANGE} ${memberId ? 'AND m.id = ?' : ''} ${daerahId ? 'AND m.daerah_id = ?' : ''}`,
     y
   );
-  const binds = [kadarBulananSen];
+  const binds = [...j.binds];
   if (memberId) binds.push(memberId);
   if (daerahId) binds.push(Number(daerahId));
   return env.DB.prepare(q).bind(...binds);
@@ -46,8 +57,8 @@ export function autoExemptStmts(env, memberId = null) {
 
 /** Dipanggil selepas status/tarikh guru berubah: jana bulan baharu (tahun aktif) dan selaraskan pengecualian. */
 export async function syncDuesWithMember(env, m) {
-  const rates = await env.DB.prepare('SELECT tahun, kadar_bulanan_sen FROM fee_rates WHERE aktif = 1 AND kadar_bulanan_sen IS NOT NULL').all();
-  const stmts = rates.results.map((r) => generateStmt(env, r.tahun, r.kadar_bulanan_sen, m.id));
+  const rates = await env.DB.prepare('SELECT tahun, kadar_tahunan_sen, kadar_bulanan_sen FROM fee_rates WHERE aktif = 1 AND kadar_tahunan_sen IS NOT NULL').all();
+  const stmts = rates.results.map((r) => generateStmt(env, r.tahun, r, m.id));
   stmts.push(...autoExemptStmts(env, m.id));
   await env.DB.batch(stmts);
 }

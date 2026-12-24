@@ -87,4 +87,18 @@ for (const y of [2023, 2024, 2025]) await S.admin.post(`/api/fee-rates/${y}/jana
 const bil = (c, y) => sql(`SELECT COUNT(*) AS n FROM fee_dues d JOIN members m ON m.id=d.member_id WHERE m.ic_no='${c}' AND d.tahun=${y}`)[0].n;
 assert.deepEqual([bil('700101045101', 2023), bil('700101045102', 2024), bil('700101045102', 2025)], [12, 12, 0]); assert.equal(sql("SELECT no_telefon AS t FROM members WHERE ic_no='700101045101'")[0].t, '0123456789'); ok('ahli berhenti kekal ada tunggakan hingga tahun tamat; sifar telefon dipulihkan');
 
+console.log('Yuran tahunan sahaja (tiada kadar bulanan)');
+{ const T = 2022; const jb = () => sql(`SELECT bulan, jumlah_sen AS j FROM fee_dues WHERE member_id='${g}' AND tahun=${T} ORDER BY bulan`).map((q) => q.j);
+  sql(`UPDATE fee_rates SET kadar_tahunan_sen=NULL, kadar_bulanan_sen=NULL, aktif=0 WHERE tahun=${T}`);
+  r = await S.admin.put(`/api/fee-rates/${T}`, { kadar_tahunan_sen: null, kadar_bulanan_sen: 500 }); r = await S.admin.post(`/api/fee-rates/${T}/jana`, {}); assert.equal(r.status, 400); ok('jana tanpa kadar tahunan masih ditolak');
+  r = await S.admin.put(`/api/fee-rates/${T}`, { kadar_tahunan_sen: 5000, kadar_bulanan_sen: null }); assert.equal(r.status, 200); r = await S.admin.post(`/api/fee-rates/${T}/jana`, {}); assert.equal(r.status, 200); assert.ok(r.data.baris_baharu > 0);
+  assert.deepEqual(jb(), [416, 417, 417, 416, 417, 417, 416, 417, 417, 416, 417, 417]); ok('jana dengan kadar tahunan RM50 sahaja: 12 bulan berjumlah tepat RM50.00');
+  r = await S.admin.put(`/api/fee-rates/${T}`, { kadar_tahunan_sen: 6000, kadar_bulanan_sen: 0 }); assert.equal(r.status, 200); assert.ok(jb().every((q) => q === 500)); assert.equal(sql(`SELECT kadar_bulanan_sen AS b FROM fee_rates WHERE tahun=${T}`)[0].b, null); ok('ubah kadar tahunan: jadual dikemas kini; bulanan 0 dianggap kosong');
+  r = await S.admin.put(`/api/fee-rates/${T}`, { kadar_tahunan_sen: 5000, kadar_bulanan_sen: 600 }); assert.ok(jb().every((q) => q === 600)); r = await S.admin.put(`/api/fee-rates/${T}`, { kadar_tahunan_sen: 5000, kadar_bulanan_sen: null }); assert.equal(jum(g, T).j, 5000); ok('kadar bulanan boleh ditambah dan dibuang semula');
+  r = await S.guru.get('/api/dues/saya'); const t = r.data.tahun.find((q) => q.tahun === T); assert.equal(t.boleh_tahunan, true); assert.equal(t.baki_sen, 5000); assert.equal(t.kadar_bulanan_sen, null);
+  r = await S.guru.post('/api/dues/quote', { skop: 'Tahunan', tahun: T }); assert.equal(r.data.jumlah_sen, 5000); ok('ahli: bayar tahunan RM50');
+  const ic = sql(`SELECT ic_no FROM members WHERE id='${g}'`)[0].ic_no; const imp = { ic, tahun: T, bulan: '', jumlah: '', tarikh_bayar: '', status: 'Jelas' };
+  r = await S.admin.post('/api/payments/import', { rows: [imp], dry_run: true }); assert.equal(r.data.sah, 1, JSON.stringify(r.data)); assert.equal(r.data.jumlah_sah_sen, 5000); assert.equal(r.data.amaran.length, 0);
+  r = await S.admin.post('/api/payments/import', { rows: [imp], nama_fail: 'x.xlsx', selesai: true }); assert.equal(r.data.berjaya, 1); assert.equal(jum(g, T).d, 5000); assert.equal(jum(g, T).n, 12); ok('import rekod lama Jelas: RM50, 12 bulan selesai'); }
+
 done('Bayaran sebahagian');

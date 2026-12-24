@@ -15,14 +15,14 @@ export async function renderKadarYuran(main, ctx) {
     const d = await api('/fee-rates');
     tbody.replaceChildren(...d.items.map((r) => {
       const t = h('input', { class: 'input input-sm', inputmode: 'decimal', value: r.kadar_tahunan_sen === null ? '' : (r.kadar_tahunan_sen / 100).toFixed(2), 'aria-label': `Kadar tahunan ${r.tahun}`, disabled: !admin });
-      const b = h('input', { class: 'input input-sm', inputmode: 'decimal', value: r.kadar_bulanan_sen === null ? '' : (r.kadar_bulanan_sen / 100).toFixed(2), 'aria-label': `Kadar bulanan ${r.tahun}`, disabled: !admin });
+      const b = h('input', { class: 'input input-sm', inputmode: 'decimal', value: r.kadar_bulanan_sen === null ? '' : (r.kadar_bulanan_sen / 100).toFixed(2), placeholder: 'Tiada', 'aria-label': `Kadar bulanan ${r.tahun} (pilihan)`, disabled: !admin });
       const save = h('button', { class: 'btn btn-secondary btn-sm' }, 'Simpan');
       const jana = h('button', { class: 'btn btn-primary btn-sm' }, r.aktif ? 'Jana semula' : 'Jana jadual');
       save.addEventListener('click', () => busy(save, async () => {
         const ts = toSen(t.value), bs = toSen(b.value);
         if (Number.isNaN(ts) || Number.isNaN(bs)) return toast('Masukkan jumlah dalam RM, cth 60 atau 5.00', 'error');
-        if (r.aktif && !r.dikunci && bs !== r.kadar_bulanan_sen) {
-          const ok = await confirmBox(`Jadual ${r.tahun} sudah dijana. Kadar bulanan baharu akan dikenakan pada semua bulan yang belum dibayar. Bulan yang sudah dibayar atau menunggu pengesahan tidak berubah.`);
+        if (r.aktif && !r.dikunci && (bs !== r.kadar_bulanan_sen || (!bs && ts !== r.kadar_tahunan_sen))) {
+          const ok = await confirmBox(`Jadual ${r.tahun} sudah dijana. Kadar baharu akan dikenakan pada semua bulan yang belum dibayar. Bulan yang sudah dibayar atau menunggu pengesahan tidak berubah.`);
           if (!ok) return;
         }
         let sebab;
@@ -66,10 +66,10 @@ export async function renderKadarYuran(main, ctx) {
   }));
   mount(main,
     h('h1', {}, 'Kadar Yuran'),
-    h('p', { class: 'muted' }, admin ? 'Tetapkan kadar tahunan dan bulanan bagi setiap tahun, kemudian tekan Jana jadual. Jana boleh diulang dengan selamat: rekod bayaran sedia ada tidak ditimpa.' : 'Paparan sahaja. Hanya Admin boleh mengubah kadar.'),
+    h('p', { class: 'muted' }, admin ? 'Isi kadar tahunan, tekan Simpan, kemudian Jana jadual. Kadar bulanan pilihan: biarkan kosong jika yuran dikutip setahun sekali. Jana boleh diulang dengan selamat: rekod bayaran sedia ada tidak ditimpa.' : 'Paparan sahaja. Hanya Admin boleh mengubah kadar.'),
     alert,
     h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
-      h('thead', {}, h('tr', {}, ['Tahun', 'Kadar tahunan (RM)', 'Kadar bulanan (RM)', 'Jadual', 'Kemas kini', admin ? 'Tindakan' : null].filter(Boolean).map((x) => h('th', {}, x)))), tbody)),
+      h('thead', {}, h('tr', {}, ['Tahun', 'Kadar tahunan (RM)', 'Kadar bulanan (RM, pilihan)', 'Jadual', 'Kemas kini', admin ? 'Tindakan' : null].filter(Boolean).map((x) => h('th', {}, x)))), tbody)),
     admin ? h('div', { class: 'toolbar mt' }, nextYear, addBtn) : null);
   await load();
 }

@@ -131,7 +131,7 @@ export function releaseStmts(env, { paymentId, fromStatus, toStatus, byUserId = 
       `UPDATE fee_dues SET jumlah_sen = (SELECT r.kadar_bulanan_sen FROM fee_rates r WHERE r.tahun = fee_dues.tahun)
         WHERE EXISTS (SELECT 1 FROM payments p WHERE p.id = ? AND p.separa = 1 AND p.member_id = fee_dues.member_id)
           AND tahun IN (SELECT d.tahun FROM payment_items i JOIN fee_dues d ON d.id = i.due_id WHERE i.payment_id = ?)
-          AND EXISTS (SELECT 1 FROM fee_rates r WHERE r.tahun = fee_dues.tahun AND r.kadar_bulanan_sen IS NOT NULL) AND ${BERSIH}`
+          AND EXISTS (SELECT 1 FROM fee_rates r WHERE r.tahun = fee_dues.tahun AND r.kadar_bulanan_sen > 0) AND ${BERSIH}`
     ).bind(paymentId, paymentId),
   ];
 }

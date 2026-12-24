@@ -141,10 +141,12 @@ export async function renderDuesDetail(main, ctx, memberId, self) {
     return [h('span', { class: 'caption' }, `${sel.size} dipilih`), b1, b2];
   }
 
+  const adaBulanan = !self || d.tahun.some((y) => y.kadar_bulanan_sen > 0);
   const years = d.tahun.slice().reverse().map((y) => {
     const months = Array(12).fill(null);
     for (const m of y.bulan) months[m.bulan - 1] = m;
-    const selectable = (m) => m && (self ? m.status === 'Belum Bayar' : m.status === 'Dikecualikan' || (m.status === 'Belum Bayar' && !m.dibayar_sen));
+    const bulanan = y.kadar_bulanan_sen > 0; // tiada kadar bulanan: ahli bayar setahun, bukan pilih bulan
+    const selectable = (m) => m && (self ? bulanan && m.status === 'Belum Bayar' : m.status === 'Dikecualikan' || (m.status === 'Belum Bayar' && !m.dibayar_sen));
     const paid = y.bulan.filter((m) => m.status === 'Dibayar').length;
     const grid = h('div', { class: 'months' }, months.map((m, i) => {
       if (!m) return h('div', { class: 'month cell-none', title: 'Di luar tempoh keahlian' }, h('div', {}, BULAN[i]), h('div', { class: 'caption' }, '-'));
@@ -160,13 +162,15 @@ export async function renderDuesDetail(main, ctx, memberId, self) {
     }));
     const annual = self && y.boleh_tahunan
       ? h('button', { class: 'btn btn-primary btn-sm', onclick: () => startPay({ skop: 'Tahunan', tahun: y.tahun }) }, `Bayar tahunan ${rmText(y.kadar_tahunan_sen)}`)
-      : null;
+      : self && !bulanan && y.baki_sen > 0
+        ? h('button', { class: 'btn btn-primary btn-sm', onclick: () => startPay({ skop: 'Bulanan', due_ids: y.bulan.filter((m) => m.status === 'Belum Bayar').map((m) => m.id) }) }, `Bayar baki ${y.tahun} ${rmText(y.baki_sen)}`)
+        : null;
     return h('details', { class: 'card year', open: y.tahun === Y },
       h('summary', {}, h('strong', {}, String(y.tahun)), ' ', tahunBadge(y.status),
-        h('span', { class: 'caption' }, ` ${paid}/${y.bulan.length} bulan`, y.dibayar_sen ? ` · dibayar ${rmText(y.dibayar_sen)}` : '', y.baki_ansuran_sen ? ` · baki ${rmText(y.baki_ansuran_sen)}` : '')),
-      h('div', { class: 'caption mt' }, `Kadar: tahunan ${rmText(y.kadar_tahunan_sen)}, bulanan ${rmText(y.kadar_bulanan_sen)}`),
-      annual ? h('div', { class: 'actions', style: 'margin-top:8px' }, annual, h('span', { class: 'caption' }, 'atau tandakan bulan di bawah')) : null,
-      h('div', { class: 'mt' }, grid));
+        h('span', { class: 'caption' }, self && !bulanan ? '' : ` ${paid}/${y.bulan.length} bulan`, y.dibayar_sen ? ` · dibayar ${rmText(y.dibayar_sen)}` : '', y.baki_ansuran_sen ? ` · baki ${rmText(y.baki_ansuran_sen)}` : '')),
+      h('div', { class: 'caption mt' }, `Kadar: tahunan ${rmText(y.kadar_tahunan_sen)}${bulanan ? `, bulanan ${rmText(y.kadar_bulanan_sen)}` : ''}`),
+      annual ? h('div', { class: 'actions', style: 'margin-top:8px' }, annual, bulanan ? h('span', { class: 'caption' }, 'atau tandakan bulan di bawah') : null) : null,
+      self && !bulanan ? null : h('div', { class: 'mt' }, grid));
   });
 
   const m = d.member;
@@ -176,11 +180,11 @@ export async function renderDuesDetail(main, ctx, memberId, self) {
     self ? null : h('p', { class: 'muted' }, `${m.daerah} · `, statusBadge(m.status), m.tarikh_status ? ` sejak ${fmtDate(m.tarikh_status)}` : ''),
     alert,
     h('div', { class: 'stat-row' },
-      h('div', { class: 'stat' }, h('div', { class: 'v' }, rmText(d.tunggakan_sen)), h('div', { class: 'l' }, `Tertunggak hingga bulan ini (${d.bil_bulan_tertunggak} bulan)`))),
+      h('div', { class: 'stat' }, h('div', { class: 'v' }, rmText(d.tunggakan_sen)), h('div', { class: 'l' }, adaBulanan ? `Tertunggak hingga bulan ini (${d.bil_bulan_tertunggak} bulan)` : 'Tertunggak hingga bulan ini'))),
     d.tunggakan_sen === 0 && self ? h('div', { class: 'alert alert-info' }, 'Semua yuran sehingga bulan ini sudah dijelaskan. Anda masih boleh bayar bulan akan datang.') : null,
     !d.tahun.length ? h('p', { class: 'muted' }, 'Jadual yuran belum dijana. Sila hubungi Bendahari atau Admin.') : null,
     kadAnsuran(),
-    legend(),
+    adaBulanan ? legend() : h('div', { class: 'mt' }),
     years,
     bar);
 }

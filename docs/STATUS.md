@@ -38,6 +38,7 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 
 - **Bayaran sebahagian (Separa)**: ahli bayar apa-apa jumlah (minimum di Tetapan, asal RM10). Wang menyelesaikan tahun paling lama dahulu. Tahun yang dibayar secara ansuran dikira pada kadar **tahunan**. Setiap bayaran dapat resit sendiri.
 - **Rekod Kutipan**: Bendahari merekod tunai, potongan elaun atau pindahan untuk ramai ahli sekaligus; resit dijana terus dan tidak boleh dibatalkan.
+- **Kadar bulanan pilihan**: jika kosong, yuran tahunan sahaja. Kadar tahunan dibahagi 12 bulan dalam jadual; ahli nampak butang bayar tahunan atau baki tahun, bukan pilihan bulan. Ahli yang masuk pertengahan tahun dikira ikut bulan keahlian (belum disahkan persatuan).
 - **Kadar dikunci** selepas ada bayaran; ubah hanya dengan sebab (audit).
 - **Ahli berhenti/meninggal**: tunggakan sehingga tarikh status kekal, tiada hapus kira.
 - **Perbelanjaan**: Bendahari merekod, resit ke Drive (folder `belanja`), batal dengan sebab; rekod kekal.

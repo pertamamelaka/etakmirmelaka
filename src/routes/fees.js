@@ -3,7 +3,7 @@ import { json, readJson, bad, forbidden, notFound, HttpError } from '../lib/http
 import { requireAuth } from '../lib/session.js';
 import { auditStmt } from '../lib/audit.js';
 import { nowIso, myYm, myYear, URUS, noFormula, placeholders, rm, pageNum } from '../lib/util.js';
-import { generateStmt, autoExemptStmts } from '../lib/dues.js';
+import { generateStmt, autoExemptStmts, jumlahBulan } from '../lib/dues.js';
 import { peruntuk, bakiBulan, bakiTahun, tahunBersih, statusTahun, bahagiPenuh } from '../lib/peruntukan.js';
 
 const MAX_SEN = 10_000_000; // RM100,000: had kewarasan
@@ -37,7 +37,7 @@ export async function putRate(request, env, tahunStr) {
   const tahun = tahunParam(tahunStr);
   const b = await readJson(request);
   const tahunan = intSen(b.kadar_tahunan_sen, 'Kadar tahunan');
-  const bulanan = intSen(b.kadar_bulanan_sen, 'Kadar bulanan');
+  const bulanan = intSen(b.kadar_bulanan_sen, 'Kadar bulanan') || null; // pilihan; kosong atau 0 = tahunan sahaja
   const now = nowIso();
   // Kadar dikunci sebaik ada wang atau bayaran menunggu bagi tahun itu. Admin boleh ubah dengan sebab bertulis (direkod dalam audit).
   const lama = await env.DB.prepare(
@@ -58,12 +58,13 @@ export async function putRate(request, env, tahunStr) {
   ];
   // Jika jadual sudah dijana: kemas kini jumlah bulan yang belum dibayar (tidak sentuh yang dibayar/menunggu,
   // dan tahun ahli yang sedang diansur kekal pada kadar semasa ansuran bermula).
-  if (bulanan !== null) {
+  if (tahunan !== null || bulanan !== null) {
+    const j = jumlahBulan({ kadar_tahunan_sen: tahunan, kadar_bulanan_sen: bulanan }, 'bulan');
     stmts.push(env.DB.prepare(
-      `UPDATE fee_dues SET jumlah_sen = ? WHERE tahun = ? AND status = 'Belum Bayar' AND dibayar_sen = 0
+      `UPDATE fee_dues SET jumlah_sen = ${j.sql} WHERE tahun = ? AND status = 'Belum Bayar' AND dibayar_sen = 0 AND jumlah_sen != ${j.sql}
          AND NOT EXISTS (SELECT 1 FROM fee_dues x JOIN payment_items i ON i.due_id = x.id JOIN payments p ON p.id = i.payment_id
            WHERE x.member_id = fee_dues.member_id AND x.tahun = fee_dues.tahun AND p.separa = 1 AND p.status IN ('Diluluskan','Menunggu Kelulusan','Menunggu Bayaran'))`
-    ).bind(bulanan, tahun));
+    ).bind(...j.binds, tahun, ...j.binds));
   }
   stmts.push(auditStmt(env, { user_id: s.user_id, tindakan: 'UBAH_KADAR', entiti: 'fee_rates', entiti_id: String(tahun),
     ringkasan: `${tahun}: tahunan ${tahunan === null ? '-' : rm(tahunan)}, bulanan ${bulanan === null ? '-' : rm(bulanan)}${sebab ? ' · sebab: ' + sebab : ''}`, ip: s.ip }));
@@ -75,15 +76,15 @@ export async function generateYear(request, env, tahunStr) {
   const s = await requireAuth(request, env, ['admin']);
   const tahun = tahunParam(tahunStr);
   const rate = await env.DB.prepare('SELECT * FROM fee_rates WHERE tahun = ?').bind(tahun).first();
-  if (!rate || rate.kadar_bulanan_sen === null || rate.kadar_tahunan_sen === null) {
-    throw bad('Tetapkan kadar tahunan dan bulanan dahulu sebelum jana jadual.');
+  if (!rate || rate.kadar_tahunan_sen === null) {
+    throw bad('Tetapkan dan simpan kadar tahunan dahulu sebelum jana jadual.');
   }
   const before = await env.DB.prepare('SELECT COUNT(*) AS n FROM fee_dues WHERE tahun = ?').bind(tahun).first();
   // Satu kenyataan per daerah (kelompok kecil), kemudian selaras pengecualian AUTO. Idempotent.
   const daerah = await env.DB.prepare('SELECT id FROM daerah ORDER BY id').all();
   const stmts = [];
   for (const d of daerah.results) {
-    stmts.push(generateStmt(env, tahun, rate.kadar_bulanan_sen, null, d.id));
+    stmts.push(generateStmt(env, tahun, rate, null, d.id));
   }
   stmts.push(...autoExemptStmts(env));
   stmts.push(env.DB.prepare('UPDATE fee_rates SET aktif = 1, updated_by = ?, updated_at = ? WHERE tahun = ?').bind(s.user_id, nowIso(), tahun));

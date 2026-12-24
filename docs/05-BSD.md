@@ -107,7 +107,7 @@ Indeks: `ic_no` (unik), `daerah_id`, `status`, `nama`.
 |-------|-------|-------|------|-----------|
 | tahun | INTEGER PK | ya | ya | 2020 hingga 2027 (seed) |
 | kadar_tahunan_sen | INTEGER | tidak | tidak | NULL = belum ditetapkan; tidak boleh negatif |
-| kadar_bulanan_sen | INTEGER | tidak | tidak | NULL = belum ditetapkan |
+| kadar_bulanan_sen | INTEGER | tidak | tidak | Pilihan. NULL = yuran tahunan sahaja; caj bulan = kadar tahunan / 12 (tepat hingga sen) |
 | aktif | INTEGER | ya | tidak | 1 jika jadual dijana untuk tahun ini |
 | updated_by | TEXT FK users | tidak | tidak | |
 
@@ -118,7 +118,7 @@ Indeks: `ic_no` (unik), `daerah_id`, `status`, `nama`.
 | member_id | TEXT FK members | ya | (bersama tahun, bulan) | - | |
 | tahun | INTEGER | ya | | - | |
 | bulan | INTEGER | ya | | - | 1 hingga 12 |
-| jumlah_sen | INTEGER | ya | tidak | - | Kadar bulanan semasa dijana |
+| jumlah_sen | INTEGER | ya | tidak | - | Kadar bulanan semasa dijana, atau 1/12 kadar tahunan jika tiada kadar bulanan |
 | status | TEXT | ya | tidak | 'Belum Bayar' | Belum Bayar, Menunggu Pengesahan, Dibayar, Dikecualikan |
 | payment_id | TEXT FK payments | tidak | tidak | NULL | Bayaran yang menyelesaikan |
 | cara_bayar | TEXT | tidak | tidak | NULL | Bulanan, Tahunan, Import |
