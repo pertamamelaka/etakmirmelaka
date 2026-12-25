@@ -498,4 +498,7 @@ tr.dipilih td { background: #F1F7F3; }
 .st-jelas { background: var(--success); } .st-sebahagian { background: var(--warning); } .st-belum { background: var(--danger); }
 .kunci { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: 14px; }
 .kunci i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; }
+.status-tahun { display: grid; gap: var(--s2); margin: var(--s3) 0; }
+.status-tahun > div { display: grid; grid-template-columns: 40px 1fr 76px; gap: var(--s3); align-items: center; font-size: 14px; }
+.status-tahun .bar-status { margin: 0; } .status-tahun .num { text-align: right; }
 .dua-lajur { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }

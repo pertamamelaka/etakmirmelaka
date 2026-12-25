@@ -16,8 +16,8 @@ export function jadualAngka(kepala, baris) {
     h('tbody', {}, baris.map((r) => h('tr', {}, r.map((x, i) => h('td', { 'data-label': kepala[i], class: i ? 'num' : null }, x))))))));
 }
 
-/** label: [nama], nilai: [sen], teks: fungsi sen -> teks. */
-export function cartaLajur({ label, nilai, teks, tajuk }) {
+/** label: [nama], nilai: [sen], teks: fungsi sen -> teks. labelPenuh: paksi x tidak dipendekkan (cth tahun). */
+export function cartaLajur({ label, nilai, teks, tajuk, labelPenuh = false }) {
   const { atas, langkah } = skala(Math.max(...nilai) / 100);
   const tip = h('div', { class: 'carta-tip', hidden: true });
   const plot = h('div', { class: 'carta-plot', role: 'group', 'aria-label': tajuk });
@@ -32,7 +32,7 @@ export function cartaLajur({ label, nilai, teks, tajuk }) {
     plot.append(b);
   });
   plot.append(tip);
-  return h('div', { class: 'carta' }, plot, h('div', { class: 'carta-x', 'aria-hidden': 'true' }, label.map((l) => h('span', {}, l[0], h('b', {}, l.slice(1, 3))))));
+  return h('div', { class: 'carta' }, plot, h('div', { class: 'carta-x', 'aria-hidden': 'true' }, label.map((l) => (labelPenuh ? h('span', {}, l) : h('span', {}, l[0], h('b', {}, l.slice(1, 3)))))));
 }
 
 export function barMendatar(items, teks) {

@@ -37,6 +37,8 @@ Di skrin log masuk, tekan **Lupa kata laluan**, masukkan No. IC. Jika emel anda 
 ### Kewangan Persatuan
 Carta kutipan yuran dan penggunaan wang bagi keseluruhan persatuan. Rekod bayaran ahli lain tidak dipaparkan.
 
+Tekan **Semua tahun** untuk carta gabungan, atau tekan tahun yang anda mahu (cth 2020, 2021, 2022, 2023). Tekan sekali lagi untuk membuang tahun itu. Jika satu tahun sahaja dipilih, laporan penuh tahun itu dipaparkan.
+
 ### Tuntutan
 1. **Tuntutan** > **+ Tuntutan baharu**. Pilih jenis; syarat dan dokumen diperlukan dipaparkan.
 2. Isi tarikh kejadian, butiran, lampirkan dokumen (gambar/PDF, maks 2 MB setiap satu, sehingga 5).
@@ -61,7 +63,7 @@ Bendahari juga guru: semua fungsi guru di atas tersedia.
 | Lulus slip | **Kelulusan Bayaran** | Buka slip, semak jumlah dan tarikh dalam penyata bank. **Lulus** (resit dijana automatik) atau **Tolak** dengan sebab. Anda tidak boleh meluluskan bayaran sendiri. |
 | Rekod tunai / potongan elaun | **Rekod Kutipan** | Pilih cara, tarikh dan tahun, tanda ahli, betulkan jumlah jika bayar sebahagian, **Semak dan rekod**. Resit dijana terus dan tidak boleh dibatalkan, jadi semak jumlah dahulu. |
 | Perbelanjaan | **Perbelanjaan** | **+ Rekod belanja**, lampirkan resit. Tersalah: **Batalkan** dengan sebab, kemudian rekod semula. Tuntutan ahli yang dibayar dikira sendiri; jangan rekod dua kali. |
-| Laporan kepada ahli | **Kewangan Persatuan** | **Semak draf**, tambah catatan, **Terbitkan**. Terbit semula apabila angka berubah. |
+| Laporan kepada ahli | **Kewangan Persatuan** | **Semak draf** (semua tahun atau satu tahun). Untuk terbit, pilih satu tahun, tambah catatan, **Terbitkan**. Ulang bagi setiap tahun. Terbit semula apabila angka berubah. |
 | Semak bayaran online | **Callback Bayarcash** | Status "Tidak Sepadan" = jumlah berbeza atau bayaran berganda: semak di portal Bayarcash, buat pulangan wang jika perlu. |
 | Tuntutan | **Tuntutan** (tapis "Menunggu tindakan saya") | Peringkat **Sahkan**: semak status yuran pemohon (dipaparkan di skrin). Peringkat **Rekod bayaran**: selepas YDP lulus dan wang dipindahkan, isi tarikh dan rujukan transaksi. |
 | Laporan | **Laporan** | Kutipan (ikut tarikh/kaedah), tunggakan, resit. Eksport Excel/PDF. |

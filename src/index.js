@@ -17,7 +17,7 @@ import { importPayments, importTotals } from './routes/import-payments.js';
 import { createManual, listPayments, getPayment, approvePayment, rejectPayment, getReceipt, publicSettings } from './routes/payments.js';
 import { rekodKutipan } from './routes/rekod.js';
 import { getSenarai, ubahSenarai, listBelanja, createBelanja, batalBelanja, failBelanja } from './routes/belanja.js';
-import { listKewangan, drafKewangan, terbitKewangan, tarikKewangan } from './routes/kewangan.js';
+import { listKewangan, drafSemuaTahun, drafKewangan, terbitKewangan, tarikKewangan } from './routes/kewangan.js';
 import { createComplaint, listComplaints, getComplaint, updateComplaint } from './routes/complaints.js';
 import { createClaim, updateClaim, addAttachment, removeAttachment, listClaims, getClaim, actOnClaim, listClaimTypes, createClaimType, updateClaimType } from './routes/claims.js';
 import { getSettings, putSettings } from './routes/settings.js';
@@ -104,6 +104,7 @@ const routes = [
   ['POST', new RegExp(`^/api/belanja/${UUID}/batal$`), (r, e, m) => batalBelanja(r, e, m[1])],
   ['GET', new RegExp(`^/api/belanja/${UUID}/fail$`), (r, e, m) => failBelanja(r, e, m[1])],
   ['GET', /^\/api\/kewangan$/, listKewangan],
+  ['GET', /^\/api\/kewangan\/draf$/, drafSemuaTahun],
   ['GET', /^\/api\/kewangan\/(\d{4})\/draf$/, (r, e, m) => drafKewangan(r, e, m[1])],
   ['POST', /^\/api\/kewangan\/(\d{4})$/, (r, e, m) => terbitKewangan(r, e, m[1])],
   ['DELETE', /^\/api\/kewangan\/(\d{4})$/, (r, e, m) => tarikKewangan(r, e, m[1])],

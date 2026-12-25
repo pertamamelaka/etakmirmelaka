@@ -26,9 +26,9 @@ Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential se
 | Pentest automatik (Fasa 10.2) | 38 | ✅ |
 | Alat penukar PDF yuran lama | 11 | ✅ |
 | Bayaran sebahagian, rekod kutipan, kunci kadar | 33 | ✅ |
-| Perbelanjaan dan kewangan ahli | 17 | ✅ |
+| Perbelanjaan dan kewangan ahli | 21 | ✅ |
 | Migrasi pangkalan data lama | 5 | ✅ |
-| **Jumlah** | **556** | ✅ |
+| **Jumlah** | **560** | ✅ |
 
 Ujian pelayar (Playwright, desktop + Pixel 7): aliran guru bayar slip > bendahari lulus > resit PDF; bayaran online mock > kembali > berjaya; tuntutan guru hantar > SU semak; eksport Excel/PDF; semak resit awam; tiada ralat konsol, tiada skrol mendatar.
 
@@ -42,7 +42,7 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 - **Kadar dikunci** selepas ada bayaran; ubah hanya dengan sebab (audit).
 - **Ahli berhenti/meninggal**: tunggakan sehingga tarikh status kekal, tiada hapus kira.
 - **Perbelanjaan**: Bendahari merekod, resit ke Drive (folder `belanja`), batal dengan sebab; rekod kekal.
-- **Kewangan Persatuan**: semua ahli nampak carta agregat yang diterbitkan Bendahari. Tiada nama atau perihal belanja. Tuntutan kurang daripada 3 digabung ke Lain-lain; peratus status disembunyikan jika kurang daripada 10 ahli. "Beza" bukan baki bank.
+- **Kewangan Persatuan**: semua ahli nampak carta agregat yang diterbitkan Bendahari. Tiada nama atau perihal belanja. Tuntutan kurang daripada 3 digabung ke Lain-lain; peratus status disembunyikan jika kurang daripada 10 ahli. "Beza" bukan baki bank. Carta gabungan (pilih mana-mana tahun) dikira ikut **tahun yuran**, jadi rekod lama tanpa tarikh bayar termasuk; laporan setahun kekal ikut tarikh bayar.
 - Jadual baharu: `payment_methods`, `expense_categories`, `expenses`, `finance_reports` (28 jadual).
 
 ## Laman web ahli (tambahan, 17/12/2026)
