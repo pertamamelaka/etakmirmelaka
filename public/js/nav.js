@@ -1,6 +1,7 @@
 // Navigasi ikut role (AFD s.5). Menu yang disorok BUKAN kawalan keselamatan; server menyemak role.
 import { h, clear, ROLE_LABEL } from './ui.js';
 import { icon } from './icons.js';
+import { hakCipta, kredit } from './kaki.js';
 
 const ALL = ['admin', 'ydp', 'su', 'bendahari', 'guru'];
 const URUS = ['admin', 'ydp', 'su', 'bendahari'];
@@ -77,7 +78,8 @@ export function renderShell(root, user, active, { onLogout }) {
     h('div', { class: 'who' }, h('span', { class: 'who-name' }, user.nama), h('span', { class: 'badge badge-info' }, ROLE_LABEL[user.role] || user.role)));
 
   const main = h('main', { class: 'content', id: 'content', tabindex: '-1' });
-  const layout = h('div', { class: 'layout' + (isGuru ? ' layout-guru' : '') }, sidebar, scrim, main);
+  const kaki = h('footer', { class: 'kaki no-print' }, hakCipta(), kredit());
+  const layout = h('div', { class: 'layout' + (isGuru ? ' layout-guru' : '') }, sidebar, scrim, h('div', { class: 'lajur-isi' }, main, kaki));
   root.append(header, layout);
 
   if (isGuru) {

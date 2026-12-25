@@ -2,6 +2,7 @@
 import { h, field, alertBox, busy } from '../ui.js';
 import { api } from '../api.js';
 import { renderGoogleButton } from '../google.js';
+import { hakCipta, kredit } from '../kaki.js';
 
 export function renderLogin(root, ctx, { mesej } = {}) {
   const ic = field({ label: 'No. Kad Pengenalan', name: 'ic', required: true, attrs: { inputmode: 'numeric', autocomplete: 'username', maxlength: '14', placeholder: 'Contoh: 800101045678' } });
@@ -40,6 +41,7 @@ export function renderLogin(root, ctx, { mesej } = {}) {
     h('p', { class: 'auth-foot' }, ctx.config.emel ? 'Ada kod aktivasi daripada admin? ' : 'Belum ada akaun atau lupa kata laluan? ', h('a', { href: '#/aktivasi' }, 'Aktifkan akaun dengan kod')),
     ctx.config.semak_resit ? h('p', { class: 'auth-foot' }, h('a', { href: '#/semak-resit' }, 'Semak kesahihan resit')) : null,
     h('p', { class: 'auth-foot' }, h('a', { href: '/privasi' }, 'Dasar Privasi'), ' · ', h('a', { href: '/terma' }, 'Terma Perkhidmatan')),
+    h('p', { class: 'auth-foot muted' }, hakCipta(), ' · ', kredit()),
   )));
 
   renderGoogleButton(gBox, ctx.config.google_client_id, async (credential) => {

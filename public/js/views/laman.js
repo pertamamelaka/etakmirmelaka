@@ -3,6 +3,7 @@
 import { h, clear, toast } from '../ui.js';
 import { api } from '../api.js';
 import { pasangHero } from '../hero.js';
+import { hakCipta, kredit } from '../kaki.js';
 import { renderKandungan, postMeta, saizText } from '../kandungan.js';
 
 const LABEL = { pengumuman: 'Pengumuman', artikel: 'Artikel' };
@@ -22,8 +23,9 @@ function shell(root, ctx, aktif) {
     h('nav', { class: 'laman-nav', 'aria-label': 'Menu laman' }, link('laman', 'Utama'), link('pengumuman', 'Pengumuman'), link('artikel', 'Artikel'), masuk)));
   const main = h('main', { class: 'laman-main', id: 'content', tabindex: '-1' });
   const footer = h('footer', { class: 'laman-foot' }, h('div', { class: 'laman-wrap laman-foot-in' },
-    h('span', {}, `© ${new Date().getFullYear()} ${nama}`),
-    h('span', {}, h('a', { href: '/privasi' }, 'Dasar Privasi'), ' · ', h('a', { href: '/terma' }, 'Terma Perkhidmatan'))));
+    hakCipta(),
+    h('span', {}, h('a', { href: '/privasi' }, 'Dasar Privasi'), ' · ', h('a', { href: '/terma' }, 'Terma Perkhidmatan')),
+    kredit()));
   root.append(header, main, footer);
   return main;
 }

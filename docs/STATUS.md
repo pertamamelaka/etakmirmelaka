@@ -55,6 +55,8 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 - Jadual baharu: `posts`, `post_files` (24 jadual). Fail dalam folder Drive `laman`.
 - Had: pautan dikongsi ialah `/#/artikel/<slug>`; pratonton WhatsApp memaparkan tajuk umum laman, bukan tajuk artikel.
 
+- Kaki halaman (laman awam, log masuk, dalam sistem, privasi, terma): "© Copyright by PERTAMA 2027" (tahun naik sendiri mulai 2028, kecuali dua halaman statik privasi dan terma) dan "Powered by **AnnurPro**" ke https://annurpro.com/. Tidak dicetak pada resit. Kod: `public/js/kaki.js`.
+
 ## Status per fasa
 
 | Fasa | Status | Nota |

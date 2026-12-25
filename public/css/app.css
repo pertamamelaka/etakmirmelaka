@@ -94,6 +94,11 @@ a { color: var(--primary); }
 .nav-link.active { background: var(--secondary); color: var(--primary); font-weight: 600; }
 .nav-logout { margin-top: var(--s4); color: var(--danger); }
 .content { flex: 1; min-width: 0; padding: var(--s5); max-width: var(--maxw); width: 100%; margin: 0 auto; outline: none; }
+.lajur-isi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lajur-isi > .content { flex: 1 0 auto; }
+.kaki { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s4); width: 100%; max-width: var(--maxw); margin: 0 auto; padding: var(--s4) var(--s5); color: var(--muted); font-size: 13px; }
+.kredit { color: var(--primary); }
+.sebaris { display: inline-block; white-space: nowrap; }
 .content > .card + .card, .content section.card { margin-bottom: var(--s4); }
 .scrim { position: fixed; inset: 60px 0 0 0; background: rgba(0,0,0,.35); z-index: 19; }
 
@@ -104,13 +109,14 @@ a { color: var(--primary); }
   .sidebar { position: fixed; top: 60px; bottom: 0; left: 0; z-index: 20; transform: translateX(-100%); transition: transform .2s ease; box-shadow: var(--shadow); }
   body.drawer-open .sidebar { transform: none; }
   .content { padding: var(--s4); }
+  .kaki { padding: var(--s4); }
 }
 /* Guru di telefon: bar bawah, tiada laci. */
 .bottombar { display: none; }
 @media (max-width: 639px) {
   .menu-toggle.guru { display: none; }
   .layout-guru .sidebar { display: none; }
-  .layout-guru .content { padding-bottom: 88px; }
+  .layout-guru .kaki { padding-bottom: 88px; }
   .bottombar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--border);
     padding-bottom: env(safe-area-inset-bottom); }
   .bb-link { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px;
@@ -224,6 +230,7 @@ textarea.input { min-height: 96px; }
 @media print {
   .sidebar, .topbar, .bottombar, .no-print, .toast-box { display: none !important; }
   .content { padding: 0 !important; margin: 0 !important; }
+  .lajur-isi { display: block; }
 }
 .mini-card { display: flex; flex-direction: column; gap: var(--s2); text-decoration: none; color: inherit; margin-bottom: var(--s3); padding: var(--s3); }
 .mini-months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
