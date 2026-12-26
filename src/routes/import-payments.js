@@ -33,6 +33,7 @@ const teks = (sen) => 'RM' + (sen / 100).toFixed(2);
  * Bulan kosong = bayaran bagi tahun itu. Status Jelas = tahun dianggap selesai (jumlah kosong = baki ikut kadar);
  * Separa = sebahagian; kosong = automatik (cukup baki = jelas, kurang = sebahagian).
  * Tarikh kosong hanya dengan Status: direkod sebagai baki pembukaan (tidak masuk kutipan bertarikh).
+ * Setiap ralat ada `sudah`: true jika bayaran itu sudah ada dalam sistem (bukan masalah), supaya fail penuh boleh disemak semula.
  * Beberapa baris bagi ahli dan tahun yang sama diproses ikut susunan; pelayar menghantarnya dalam satu kumpulan.
  */
 export async function importPayments(request, env) {
@@ -73,6 +74,7 @@ export async function importPayments(request, env) {
   const pairs = [...new Set(clean.filter((c) => memByIc.has(c.ic) && !c.ralat.length).map((c) => `${memByIc.get(c.ic)}|${c.tahun}`))];
   const dueMap = new Map(); // key -> [{id, bulan, status, jumlah_sen, dibayar_sen}]
   const sudah = new Set(); // bayaran separa yang pernah diimport: elak kiraan dua kali jika fail dimuat naik semula
+  const dibayar = new Set(); // bulan yang sudah Dibayar dalam sistem SEBELUM fail ini (bukan oleh baris lain dalam fail)
   const kunci = (mid, c, sen) => [mid, c.tahun, sen, c.tarikh || '', c.ekor].join('|');
   for (let i = 0; i < pairs.length; i += 40) {
     const chunk = pairs.slice(i, i + 40);
@@ -82,7 +84,7 @@ export async function importPayments(request, env) {
       env.DB.prepare(`SELECT id, member_id, tahun, bulan, status, jumlah_sen, dibayar_sen FROM fee_dues WHERE ${cond}`).bind(...binds),
       env.DB.prepare(`SELECT member_id, tahun, jumlah_sen, tarikh_bayar, catatan_guru FROM payments WHERE kaedah = 'Import' AND separa = 1 AND status = 'Diluluskan' AND (${cond})`).bind(...binds),
     ]);
-    for (const d of r.results) { const k = `${d.member_id}|${d.tahun}`; (dueMap.get(k) || dueMap.set(k, []).get(k)).push(d); }
+    for (const d of r.results) { if (d.status === 'Dibayar') dibayar.add(d.id); const k = `${d.member_id}|${d.tahun}`; (dueMap.get(k) || dueMap.set(k, []).get(k)).push(d); }
     for (const p of lama.results) sudah.add(kunci(p.member_id, { tahun: p.tahun, tarikh: p.tarikh_bayar, ekor: String(p.catatan_guru || '').replace(/^Import [0-9a-f]{8}/, '') }, p.jumlah_sen));
   }
   const kadar = Object.fromEntries((await env.DB.prepare('SELECT tahun, kadar_tahunan_sen FROM fee_rates WHERE aktif = 1').all()).results.map((x) => [x.tahun, x.kadar_tahunan_sen]));
@@ -96,11 +98,11 @@ export async function importPayments(request, env) {
     c.ekor = `${c.bulan === null ? '' : ' · bulan ' + c.bulan}${c.kaedah ? ' · ' + c.kaedah : ''}${c.rujukan ? ' · ' + c.rujukan : ''}`;
     const dues = dueMap.get(`${mid}|${c.tahun}`) || [];
     if (!dues.length) { c.ralat.push(`Jadual yuran ${c.tahun} belum dijana untuk guru ini`); continue; }
-    if (c.sen !== null && (nampak.has(kunci(mid, c, c.sen)) || sudah.has(kunci(mid, c, c.sen)))) { c.ralat.push('Baris sama sudah ada (bertindih atau pernah diimport)'); continue; }
+    if (c.sen !== null && (nampak.has(kunci(mid, c, c.sen)) || sudah.has(kunci(mid, c, c.sen)))) { c.sudah = sudah.has(kunci(mid, c, c.sen)); c.ralat.push('Baris sama sudah ada (bertindih atau pernah diimport)'); continue; }
     const target = c.bulan === null ? dues.filter((d) => d.status === 'Belum Bayar') : dues.filter((d) => d.bulan === c.bulan);
-    if (!target.length) { c.ralat.push(c.bulan === null ? 'Tiada bulan Belum Bayar dalam tahun ini' : 'Bulan di luar tempoh keahlian'); continue; }
+    if (!target.length) { c.sudah = c.bulan === null && dues.some((d) => dibayar.has(d.id)) && dues.every((d) => dibayar.has(d.id) || d.status === 'Dikecualikan'); c.ralat.push(c.bulan === null ? 'Tiada bulan Belum Bayar dalam tahun ini' : 'Bulan di luar tempoh keahlian'); continue; }
     if (target.some((d) => claimed.has(d.id))) { c.ralat.push('Bertindih dengan baris lain dalam fail'); continue; }
-    if (target.some((d) => d.status !== 'Belum Bayar')) { c.ralat.push(`Bulan ${c.bulan} sudah ${target[0].status}`); continue; }
+    if (target.some((d) => d.status !== 'Belum Bayar')) { c.sudah = dibayar.has(target[0].id); c.ralat.push(`Bulan ${c.bulan} sudah ${target[0].status}`); continue; }
     const bersih = c.bulan === null && tahunBersih(dues, kadar[c.tahun]);
     const baki = c.bulan === null ? bakiTahun(dues, kadar[c.tahun]) : bakiBulan(target[0]);
     if (c.sen === null) { c.sen = baki; if (baki <= 0) { c.ralat.push('Tiada baki untuk dijelaskan'); continue; } }
@@ -119,7 +121,7 @@ export async function importPayments(request, env) {
     }
   }
   const valid = clean.filter((c) => !c.ralat.length);
-  const errs = clean.filter((c) => c.ralat.length).map((c) => ({ baris: c.baris, ic: isValidIc(c.ic) ? maskIc(c.ic) : String(c.ic).slice(0, 14), ralat: c.ralat.join('; ') }));
+  const errs = clean.filter((c) => c.ralat.length).map((c) => ({ baris: c.baris, ic: isValidIc(c.ic) ? maskIc(c.ic) : String(c.ic).slice(0, 14), ralat: c.ralat.join('; '), sudah: !!c.sudah }));
   const amaran = valid.filter((c) => c.amaran).map((c) => ({ baris: c.baris, amaran: c.amaran }));
   const jumlahSah = valid.reduce((a, c) => a + c.sen, 0);
   const per_tahun = {}; for (const c of valid) per_tahun[c.tahun] = (per_tahun[c.tahun] || 0) + c.sen;

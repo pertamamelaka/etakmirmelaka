@@ -25,7 +25,7 @@ import { lupaKataLaluan, semakPautan, tetapSemula, hantarJemputan, ujiEmel, stat
 import { getDriveStatus, startConnect, connectCallback, disconnect, startGmailConnect, getGmailStatus, disconnectGmail } from './routes/drive-connect.js';
 import { semakResit, waReminder } from './routes/addons.js';
 import { listMembers, getMember, createMember, updateMember, importMembers, listImportBatches } from './routes/members.js';
-import { publicHome, publicList, publicGet, publicFile, listPosts, getPost, createPost, updatePost, deletePost, addPostFile, removePostFile, staffFile } from './routes/posts.js';
+import { publicHome, publicList, publicGet, publicFile, ahliHome, ahliList, ahliGet, ahliFile, listPosts, getPost, createPost, updatePost, deletePost, addPostFile, removePostFile, staffFile } from './routes/posts.js';
 
 // Laluan yang menerima POST dari luar (bukan pelayar pengguna): dikecualikan dari semakan Origin.
 const EXTERNAL_POST = new Set(['/api/gateway/callback']);
@@ -160,6 +160,10 @@ const routes = [
   ['GET', /^\/api\/public\/pos$/, publicList],
   ['GET', /^\/api\/public\/pos\/([a-z0-9-]{1,100})$/, (r, e, m) => publicGet(r, e, m[1])],
   ['GET', new RegExp(`^/api/public/fail/${UUID}$`), (r, e, m) => publicFile(r, e, m[1])],
+  ['GET', /^\/api\/ahli\/laman$/, ahliHome],
+  ['GET', /^\/api\/ahli\/pos$/, ahliList],
+  ['GET', /^\/api\/ahli\/pos\/([a-z0-9-]{1,100})$/, (r, e, m) => ahliGet(r, e, m[1])],
+  ['GET', new RegExp(`^/api/ahli/fail/${UUID}$`), (r, e, m) => ahliFile(r, e, m[1])],
   ['GET', /^\/api\/posts$/, listPosts],
   ['POST', /^\/api\/posts$/, createPost],
   ['GET', new RegExp(`^/api/posts/${UUID}$`), (r, e, m) => getPost(r, e, m[1])],

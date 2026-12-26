@@ -285,7 +285,8 @@ CREATE TABLE IF NOT EXISTS posts (
   penulis_user_id TEXT REFERENCES users(id),
   updated_by TEXT REFERENCES users(id),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  khalayak TEXT NOT NULL DEFAULT 'awam' CHECK (khalayak IN ('awam','ahli'))
 );
 CREATE INDEX IF NOT EXISTS idx_posts_awam ON posts(jenis, status, terbit_pada);
 

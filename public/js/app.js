@@ -59,7 +59,7 @@ const ctx = {
   state,
   config: {},
   go: (route) => { if (location.hash === '#/' + route) render(); else location.hash = '#/' + route; },
-  signedIn: (user, msg) => { state.user = user; if (msg) toast(msg); ctx.go(''); },
+  signedIn: (user, msg) => { state.user = user; if (msg) toast(msg); const ke = state.selepasMasuk || ''; state.selepasMasuk = null; ctx.go(ke); },
   signedOut: (mesej) => { state.user = null; state.flash = mesej || null; ctx.go('log-masuk'); },
   logout: async () => { try { await api('/auth/logout', { method: 'POST', body: {} }); } catch { /* abaikan */ } ctx.signedOut('Anda telah log keluar.'); },
 };

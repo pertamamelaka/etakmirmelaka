@@ -132,3 +132,9 @@ Sesiapa (cth pihak sekolah) boleh semak kesahihan resit di `/#/semak-resit` deng
 - **Bayaran online berjaya tetapi status masih menunggu**: buka bayaran > **Semak status bayaran**. Sistem juga menyemak sendiri setiap hari; bayaran yang tidak selesai dalam 24 jam dibatalkan dan bulan dilepaskan semula.
 - **Slip ditolak**: baca sebab di butiran bayaran; bulan kembali "belum bayar", hantar semula.
 - **Tiada butang Bayar tahunan**: sebahagian bulan tahun itu sudah dibayar/dikecualikan; bayar ikut bulan.
+
+### Pengumuman (Admin dan SU)
+**Laman Web** > **+ Pengumuman**. Pilih **Siapa boleh baca**: *Awam* (semua orang) atau *Ahli sahaja* (perlu log masuk). Tiga pengumuman teratas dipapar di Dashboard semua ahli; yang disematkan sentiasa di atas.
+
+### Bayaran lama yang belum masuk (Admin)
+**Import Bayaran Lama** > pilih fail > **Semak fail**. Baris yang sudah ada diasingkan; senarai **Belum masuk** menunjukkan nama, tahun dan sebab. Lengkapkan No. IC dalam Excel, **Import Guru**, **Jana semula** tahun berkenaan di Kadar Yuran, kemudian import fail bayaran yang sama sekali lagi.

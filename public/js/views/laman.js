@@ -1,5 +1,5 @@
 // Laman web ahli (awam): halaman hadapan, senarai dan butiran pengumuman/artikel.
-// Data dibaca dari /api/public/* (hanya pos yang sudah terbit). Teks dipapar dengan textContent.
+// Pelawat membaca /api/public/* (pos awam); ahli log masuk membaca /api/ahli/* (termasuk pos "Ahli sahaja"). Teks dipapar dengan textContent.
 import { h, clear, toast } from '../ui.js';
 import { api } from '../api.js';
 import { pasangHero } from '../hero.js';
@@ -7,7 +7,9 @@ import { hakCipta, kredit } from '../kaki.js';
 import { renderKandungan, postMeta, saizText } from '../kandungan.js';
 
 const LABEL = { pengumuman: 'Pengumuman', artikel: 'Artikel' };
-const fileUrl = (id) => `/api/public/fail/${id}`;
+// Akaun yang belum tukar kata laluan atau terima notis privasi masih dianggap pelawat.
+const asas = (ctx) => { const u = ctx.state.user; return u && !u.must_change_password && !u.perlu_persetujuan ? '/ahli' : '/public'; };
+const urlFail = (ctx) => (id) => `/api${asas(ctx)}/fail/${id}`;
 
 function shell(root, ctx, aktif) {
   clear(root);
@@ -40,10 +42,20 @@ function pengumumanItem(p) {
     p.bil_lampiran ? h('span', { class: 'pos-att' }, `${p.bil_lampiran} lampiran`) : null);
 }
 
-function artikelCard(p) {
+const artikelCard = (ctx) => (p) => {
   return h('a', { class: 'art-card', href: postUrl(p) },
-    p.gambar_file_id ? h('img', { class: 'art-img', src: fileUrl(p.gambar_file_id), alt: '', loading: 'lazy' }) : h('div', { class: 'art-img art-img-kosong', 'aria-hidden': 'true' }),
+    p.gambar_file_id ? h('img', { class: 'art-img', src: urlFail(ctx)(p.gambar_file_id), alt: '', loading: 'lazy' }) : h('div', { class: 'art-img art-img-kosong', 'aria-hidden': 'true' }),
     h('div', { class: 'art-body' }, postMeta(p), h('h3', {}, p.tajuk), p.ringkasan ? h('p', {}, p.ringkasan) : null));
+};
+
+/** Kad ringkas untuk dashboard: 3 pengumuman, yang disemat dahulu. Senyap jika tiada. */
+export async function ringkasPengumuman(box) {
+  try {
+    const p = (await api('/ahli/pos?jenis=pengumuman')).items.slice(0, 3);
+    if (!p.length) return;
+    box.replaceChildren(h('section', { class: 'mt pos-ringkas' }, h('div', { class: 'laman-sec-head' }, h('h2', {}, 'Pengumuman'), h('a', { href: '#/pengumuman' }, 'Lihat semua')),
+      h('div', { class: 'pos-list' }, p.map((x) => h('a', { class: 'pos-item' + (x.disemat ? ' pos-pin' : ''), href: postUrl(x) }, postMeta(x, { disemat: true }), h('h3', {}, x.tajuk))))));
+  } catch { /* dashboard tetap dipapar */ }
 }
 
 const kosong = (t) => h('p', { class: 'muted laman-kosong' }, t);
@@ -67,13 +79,13 @@ export async function renderLaman(root, ctx) {
   const body = h('div', { class: 'laman-wrap laman-grid' });
   main.append(body);
   let d;
-  try { d = await api('/public/laman'); } catch (e) { body.append(h('div', { class: 'alert alert-error' }, e.message)); return; }
+  try { d = await api(asas(ctx) + '/laman'); } catch (e) { body.append(h('div', { class: 'alert alert-error' }, e.message)); return; }
 
   const kiri = h('div', {},
     h('div', { class: 'laman-sec-head' }, h('h2', {}, 'Pengumuman terkini'), h('a', { href: '#/pengumuman' }, 'Lihat semua')),
     d.pengumuman.length ? h('div', { class: 'pos-list' }, d.pengumuman.map(pengumumanItem)) : kosong('Belum ada pengumuman.'),
     h('div', { class: 'laman-sec-head mt-lg' }, h('h2', {}, 'Artikel'), h('a', { href: '#/artikel' }, 'Lihat semua')),
-    d.artikel.length ? h('div', { class: 'art-grid' }, d.artikel.map(artikelCard)) : kosong('Belum ada artikel.'));
+    d.artikel.length ? h('div', { class: 'art-grid' }, d.artikel.map(artikelCard(ctx))) : kosong('Belum ada artikel.'));
 
   const i = d.info;
   pasangHero(hero, i.hero_gambar, i.hero_video);
@@ -111,12 +123,12 @@ export async function renderPosAwam(root, ctx, jenis, params) {
   async function load() {
     list.replaceChildren(h('p', { class: 'muted' }, 'Memuatkan...'));
     let d;
-    try { d = await api(`/public/pos?jenis=${jenis}&page=${state.page}${state.kategori ? '&kategori=' + encodeURIComponent(state.kategori) : ''}`); }
+    try { d = await api(`${asas(ctx)}/pos?jenis=${jenis}&page=${state.page}${state.kategori ? '&kategori=' + encodeURIComponent(state.kategori) : ''}`); }
     catch (e) { list.replaceChildren(h('div', { class: 'alert alert-error' }, e.message)); return; }
     chips.replaceChildren(...['', ...d.kategori].map((k) => h('button', { type: 'button', class: 'chip-btn' + (state.kategori === k ? ' active' : ''), 'aria-pressed': String(state.kategori === k),
       onclick: () => { state.kategori = k; state.page = 1; load(); } }, k || 'Semua')));
     if (!d.items.length) list.replaceChildren(kosong(state.kategori ? 'Tiada pos dalam kategori ini.' : `Belum ada ${LABEL[jenis].toLowerCase()}.`));
-    else list.replaceChildren(jenis === 'artikel' ? h('div', { class: 'art-grid' }, d.items.map(artikelCard)) : h('div', { class: 'pos-list' }, d.items.map(pengumumanItem)));
+    else list.replaceChildren(jenis === 'artikel' ? h('div', { class: 'art-grid' }, d.items.map(artikelCard(ctx))) : h('div', { class: 'pos-list' }, d.items.map(pengumumanItem)));
     const pages = Math.max(1, Math.ceil(d.total / d.per_page));
     nav.replaceChildren(...(pages > 1 ? [
       h('button', { class: 'btn btn-secondary btn-sm', disabled: state.page <= 1, onclick: () => { state.page--; load(); window.scrollTo(0, 0); } }, 'Sebelum'),
@@ -129,15 +141,17 @@ export async function renderPosAwam(root, ctx, jenis, params) {
 
 async function renderButiran(wrap, ctx, jenis, slug) {
   let d;
-  try { d = await api(`/public/pos/${encodeURIComponent(slug)}`); }
+  try { d = await api(`${asas(ctx)}/pos/${encodeURIComponent(slug)}`); }
   catch (e) {
-    wrap.append(h('h1', {}, 'Halaman tidak dijumpai'), h('p', { class: 'muted' }, 'Pos ini mungkin telah dipadam atau belum diterbitkan.'), h('a', { href: '#/' + jenis }, `Kembali ke ${LABEL[jenis]}`));
+    wrap.append(h('h1', {}, 'Halaman tidak dijumpai'), h('p', { class: 'muted' }, 'Pos ini mungkin telah dipadam atau belum diterbitkan.' + (ctx.state.user ? '' : ' Sesetengah pengumuman hanya untuk ahli: log masuk dahulu untuk membacanya.')),
+      ctx.state.user ? null : h('p', {}, h('a', { class: 'btn btn-primary', href: '#/log-masuk', onclick: () => { ctx.state.selepasMasuk = `${jenis}/${encodeURIComponent(slug)}`; } }, 'Log masuk ahli')),
+      h('a', { href: '#/' + jenis }, `Kembali ke ${LABEL[jenis]}`));
     return;
   }
   const p = d.post;
   if (p.jenis !== jenis) { location.replace(`#/${p.jenis}/${encodeURIComponent(p.slug)}`); return; }
   document.title = `${p.tajuk} · e-Takmir Melaka`;
-  wrap.append(renderPos(p, d.lampiran, fileUrl), kongsi(p));
+  wrap.append(renderPos(p, d.lampiran, urlFail(ctx)), kongsi(p));
   wrap.prepend(h('a', { class: 'laman-back', href: '#/' + jenis }, `‹ Semua ${LABEL[jenis].toLowerCase()}`));
 }
 
@@ -156,7 +170,7 @@ export function renderPos(p, lampiran, urlFn) {
 function kongsi(p) {
   const url = `${location.origin}/#/${p.jenis}/${encodeURIComponent(p.slug)}`;
   return h('div', { class: 'pos-kongsi' },
-    h('span', { class: 'caption' }, 'Kongsi:'),
+    h('span', { class: 'caption' }, p.khalayak === 'ahli' ? 'Kongsi (penerima perlu log masuk):' : 'Kongsi:'),
     h('a', { class: 'btn btn-secondary btn-sm', href: 'https://wa.me/?text=' + encodeURIComponent(`${p.tajuk}\n${url}`), target: '_blank', rel: 'noopener noreferrer' }, 'WhatsApp'),
     h('button', { class: 'btn btn-secondary btn-sm', type: 'button', onclick: async () => {
       try { await navigator.clipboard.writeText(url); toast('Pautan disalin.'); } catch { toast('Tidak dapat menyalin. Salin dari bar alamat.', 'error'); }

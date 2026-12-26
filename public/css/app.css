@@ -364,6 +364,10 @@ code { font-size: .85em; background: var(--surface-2, #F1F4F2); padding: 1px 4px
 .pos-date { font-size: 13px; color: var(--muted); }
 .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--secondary); color: var(--primary); }
 .chip-gold { background: #FBF0D3; color: #7A5806; }
+.chip-ahli { background: #E3EAFD; color: #1D3F94; }
+.pos-ringkas { margin-bottom: var(--s5); }
+.pos-ringkas .pos-item { padding: var(--s3) var(--s4); }
+.pos-ringkas .pos-item h3 { margin-bottom: 0; font-size: 16px; }
 .chip-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); }
 .chip-btn { font: inherit; font-size: 14px; font-weight: 600; min-height: 36px; padding: 0 var(--s3); border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
 .chip-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }

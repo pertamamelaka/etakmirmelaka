@@ -36,7 +36,7 @@ export async function renderUrusLaman(main, ctx, params) {
         h('a', { class: 'btn btn-secondary', href: '#/laman', target: '_blank', rel: 'noopener' }, 'Lihat laman'),
         h('a', { class: 'btn btn-primary', href: '#/urus-laman/baru/pengumuman' }, '+ Pengumuman'),
         h('a', { class: 'btn btn-primary', href: '#/urus-laman/baru/artikel' }, '+ Artikel'))),
-    h('p', { class: 'muted' }, 'Pengumuman dan artikel yang diterbitkan dipapar kepada orang awam di halaman hadapan. Draf dan pos berjadual hanya dilihat oleh Admin dan SU. Maklumat hubungi diubah di Tetapan.'),
+    h('p', { class: 'muted' }, 'Pengumuman dan artikel yang diterbitkan dipapar di halaman hadapan, dan 3 pengumuman teratas di Dashboard ahli. Pos "Ahli sahaja" hanya dilihat selepas log masuk. Draf dan pos berjadual hanya dilihat oleh Admin dan SU. Maklumat hubungi diubah di Tetapan.'),
     h('div', { class: 'filter-row' }, tabs, statusSel), box, nav);
 
   function drawTabs() {
@@ -56,7 +56,7 @@ export async function renderUrusLaman(main, ctx, params) {
       h('tbody', {}, d.items.map((p) => {
         const [st, kind] = statusOf(p, d.sekarang);
         return h('tr', {},
-          h('td', { 'data-label': 'Tajuk' }, h('a', { href: '#/urus-laman/' + p.id }, p.tajuk), p.disemat ? ' ' : null, p.disemat ? badge('Disemat', 'warning') : null),
+          h('td', { 'data-label': 'Tajuk' }, h('a', { href: '#/urus-laman/' + p.id }, p.tajuk), p.disemat ? ' ' : null, p.disemat ? badge('Disemat', 'warning') : null, p.khalayak === 'ahli' ? ' ' : null, p.khalayak === 'ahli' ? badge('Ahli sahaja', 'info') : null),
           h('td', { 'data-label': 'Jenis' }, LABEL[p.jenis]),
           h('td', { 'data-label': 'Kategori' }, p.kategori || '-'),
           h('td', { 'data-label': 'Status' }, badge(st, kind)),
@@ -91,6 +91,7 @@ async function renderEditor(main, ctx, id, jenisBaru) {
   const ringkasan = h('textarea', { class: 'input', id: fid('ringkasan'), rows: 2, maxlength: 300 }, p ? p.ringkasan || '' : '');
   const kandungan = h('textarea', { class: 'input mono-ish', id: fid('kandungan'), rows: 14, maxlength: 20000 }, p ? p.kandungan : '');
   const terbit = h('input', { class: 'input', id: fid('terbit'), type: 'datetime-local', value: p ? toLocalInput(p.terbit_pada) : '' });
+  const khalayak = h('select', { class: 'input', id: fid('khalayak') }, [['awam', 'Awam (semua orang)'], ['ahli', 'Ahli sahaja (perlu log masuk)']].map(([v, t]) => h('option', { value: v, selected: !!p && p.khalayak === v }, t)));
   const semat = h('input', { type: 'checkbox', id: fid('semat'), checked: !!(p && p.disemat) });
 
   const status = p ? statusOf(p, d.sekarang) : ['Belum disimpan', 'muted'];
@@ -102,12 +103,13 @@ async function renderEditor(main, ctx, id, jenisBaru) {
     alert,
     fld('tajuk', 'Tajuk', tajuk, null, true),
     fld('kategori', 'Kategori', kategori),
+    fld('khalayak', 'Siapa boleh baca', khalayak, 'Ahli sahaja: tidak muncul kepada pelawat, termasuk gambar dan lampirannya.'),
     fld('ringkasan', 'Ringkasan', ringkasan, jenis === 'artikel' ? 'Satu dua ayat yang dipapar pada kad artikel.' : 'Pilihan. Dipapar dalam senarai pengumuman.'),
     fld('kandungan', 'Kandungan', kandungan, 'Baris kosong untuk perenggan baharu. "## Tajuk kecil" untuk subtajuk. "- item" untuk senarai. Pautan https:// jadi boleh klik.', true),
     fld('terbit', 'Tarikh dan masa terbit', terbit, 'Kosongkan untuk terbit serta-merta. Tarikh akan datang = pos berjadual (muncul sendiri pada masa itu).'),
     jenis === 'pengumuman' ? h('label', { class: 'check-row', for: fid('semat') }, semat, h('span', {}, h('strong', {}, 'Sematkan di atas'), h('br'), h('span', { class: 'caption' }, 'Pengumuman penting kekal di bahagian atas senarai.'))) : null);
 
-  const body = () => ({ jenis, tajuk: tajuk.value.trim(), kategori: kategori.value, ringkasan: ringkasan.value.trim(), kandungan: kandungan.value, terbit_pada: terbit.value || null, disemat: semat.checked });
+  const body = () => ({ jenis, tajuk: tajuk.value.trim(), kategori: kategori.value, ringkasan: ringkasan.value.trim(), kandungan: kandungan.value, terbit_pada: terbit.value || null, disemat: semat.checked, khalayak: khalayak.value });
 
   async function simpan(btn, statusBaru) {
     Object.values(err).forEach((e) => { e.textContent = ''; e.classList.add('hidden'); });
@@ -129,7 +131,7 @@ async function renderEditor(main, ctx, id, jenisBaru) {
   const bDraf = h('button', { class: 'btn btn-secondary', type: 'button' }, p && p.status === 'terbit' ? 'Tarik balik ke draf' : 'Simpan draf');
   const bTerbit = h('button', { class: 'btn btn-primary', type: 'button' }, p && p.status === 'terbit' ? 'Simpan' : 'Terbitkan');
   bDraf.addEventListener('click', () => {
-    if (p && p.status === 'terbit' && !confirm('Tarik balik pos ini? Ia tidak lagi dipapar kepada orang awam.')) return;
+    if (p && p.status === 'terbit' && !confirm('Tarik balik pos ini? Ia tidak lagi dipapar kepada sesiapa.')) return;
     simpan(bDraf, 'draf');
   });
   bTerbit.addEventListener('click', () => simpan(bTerbit, 'terbit'));
@@ -149,7 +151,7 @@ async function renderEditor(main, ctx, id, jenisBaru) {
     sections.push(h('section', { class: 'card mt' },
       h('h2', {}, 'Lain-lain'),
       h('p', { class: 'caption' }, `Ditulis oleh ${p.penulis || '-'} · Dikemas kini ${fmtDate(p.updated_at, true)}${p.dikemaskini_oleh ? ' oleh ' + p.dikemaskini_oleh : ''}`),
-      live ? h('p', {}, 'Pautan awam: ', h('a', { href: `#/${p.jenis}/${encodeURIComponent(p.slug)}`, target: '_blank', rel: 'noopener' }, `/#/${p.jenis}/${p.slug}`)) : null,
+      live ? h('p', {}, p.khalayak === 'ahli' ? 'Pautan (ahli perlu log masuk): ' : 'Pautan awam: ', h('a', { href: `#/${p.jenis}/${encodeURIComponent(p.slug)}`, target: '_blank', rel: 'noopener' }, `/#/${p.jenis}/${p.slug}`)) : null,
       h('button', { class: 'btn btn-danger', type: 'button', onclick: async (e) => {
         if (!confirm('Padam pos ini? Gambar dan lampiran juga dibuang (dipindah ke folder arkib Drive).')) return;
         await busy(e.currentTarget, async () => {
@@ -203,7 +205,7 @@ function fileSection(p, fail, refresh) {
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: (e) => buang(gambar, e.currentTarget) }, 'Buang')) : null,
     h('div', { class: 'actions' }, inG, bG),
     h('h3', { class: 'mt' }, `Lampiran (${lampiran.length}/5)`),
-    h('p', { class: 'caption' }, 'PDF, JPEG atau PNG, maks 2 MB setiap satu. Lampiran pos yang diterbitkan boleh dimuat turun oleh orang awam: jangan muat naik dokumen yang mengandungi No. IC atau maklumat peribadi ahli.'),
+    h('p', { class: 'caption' }, 'PDF, JPEG atau PNG, maks 2 MB setiap satu. Lampiran pos awam boleh dimuat turun oleh sesiapa: jangan muat naik dokumen yang mengandungi No. IC atau maklumat peribadi ahli.'),
     lampiran.length ? h('ul', { class: 'pe-lampiran' }, lampiran.map((f) => h('li', {},
       h('a', { href: url(f.id), target: '_blank', rel: 'noopener' }, f.nama_asal || 'Lampiran'), h('span', { class: 'caption' }, ` ${saizText(f.saiz)} `),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: (e) => buang(f, e.currentTarget) }, 'Buang')))) : null,

@@ -22,13 +22,13 @@ Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential se
 | Storan Google Drive (OAuth, mock Google) | 34 | ✅ |
 | Emel: jemputan dan lupa kata laluan (mock emel) | 36 | ✅ |
 | Emel melalui Gmail API (mock Google) | 25 | ✅ |
-| Laman web ahli: pengumuman dan artikel | 50 | ✅ |
+| Laman web ahli: pengumuman dan artikel | 67 | ✅ |
 | Pentest automatik (Fasa 10.2) | 38 | ✅ |
 | Alat penukar PDF yuran lama | 11 | ✅ |
-| Bayaran sebahagian, rekod kutipan, kunci kadar | 33 | ✅ |
+| Bayaran sebahagian, rekod kutipan, kunci kadar | 41 | ✅ |
 | Perbelanjaan dan kewangan ahli | 21 | ✅ |
-| Migrasi pangkalan data lama | 5 | ✅ |
-| **Jumlah** | **560** | ✅ |
+| Migrasi pangkalan data lama | 7 | ✅ |
+| **Jumlah** | **587** | ✅ |
 
 Ujian pelayar (Playwright, desktop + Pixel 7): aliran guru bayar slip > bendahari lulus > resit PDF; bayaran online mock > kembali > berjaya; tuntutan guru hantar > SU semak; eksport Excel/PDF; semak resit awam; tiada ralat konsol, tiada skrol mendatar.
 
@@ -39,6 +39,7 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 - **Bayaran sebahagian (Separa)**: ahli bayar apa-apa jumlah (minimum di Tetapan, asal RM10). Wang menyelesaikan tahun paling lama dahulu. Tahun yang dibayar secara ansuran dikira pada kadar **tahunan**. Setiap bayaran dapat resit sendiri.
 - **Rekod Kutipan**: Bendahari merekod tunai, potongan elaun atau pindahan untuk ramai ahli sekaligus; resit dijana terus dan tidak boleh dibatalkan.
 - **Kadar bulanan pilihan**: jika kosong, yuran tahunan sahaja. Kadar tahunan dibahagi 12 bulan dalam jadual; ahli nampak butang bayar tahunan atau baki tahun, bukan pilihan bulan. Ahli yang masuk pertengahan tahun dikira ikut bulan keahlian (belum disahkan persatuan).
+- **Import Bayaran Lama**: Semak fail membezakan baris yang sudah ada dalam sistem, sedia diimport dan belum boleh masuk (senarai ikut nama dan tahun, muat turun CSV). Nama hanya diproses dalam pelayar.
 - **Kadar dikunci** selepas ada bayaran; ubah hanya dengan sebab (audit).
 - **Ahli berhenti/meninggal**: tunggakan sehingga tarikh status kekal, tiada hapus kira.
 - **Perbelanjaan**: Bendahari merekod, resit ke Drive (folder `belanja`), batal dengan sebab; rekod kekal.
@@ -51,6 +52,8 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 - Admin dan SU urus di menu **Laman Web**: draf, terbit, berjadual (tarikh akan datang), tarik balik, sematkan, gambar muka, lampiran (maks 5), pratonton, padam. Semua tindakan diaudit.
 - Gambar header halaman hadapan: Admin letak pautan https (satu sebaris, maks 6) di **Tetapan**. Lebih daripada satu gambar bertukar sebagai slaid. Untuk ini CSP `img-src` membenarkan `https:`.
 - Video header halaman hadapan: Admin pilih di **Tetapan** (lalai tiada; mengatasi gambar header). Fail disimpan dalam `public/video` (tiada R2), empat fail bagi setiap video, didaftarkan dalam `VIDEO_HERO` di `public/js/hero.js`, had 25 MiB sefail. Dimuat selepas laman siap sebagai blob (CSP `media-src 'self' blob:`) kerana aset statik Workers tidak menyokong permintaan `Range` yang diperlukan Safari. Mod jimat data atau kurang gerakan: poster sahaja.
+- **Ahli sahaja** (migrasi 002, lajur `posts.khalayak`): setiap pos boleh ditetapkan Awam atau Ahli sahaja. `/api/public/*` hanya memulangkan pos awam; `/api/ahli/*` perlu sesi, memulangkan kedua-duanya dan tidak dicache. Gambar dan lampiran ikut peraturan yang sama.
+- **Dashboard** memaparkan 3 pengumuman teratas (yang disemat dahulu) kepada semua peranan. Menu "Laman Utama" di bawah Dashboard membuka laman hadapan.
 - Draf dan pos berjadual tidak pernah dipulangkan oleh API awam, termasuk fail. Kandungan dipapar dengan textContent (tiada HTML).
 - Jadual baharu: `posts`, `post_files` (24 jadual). Fail dalam folder Drive `laman`.
 - Had: pautan dikongsi ialah `/#/artikel/<slug>`; pratonton WhatsApp memaparkan tajuk umum laman, bukan tajuk artikel.

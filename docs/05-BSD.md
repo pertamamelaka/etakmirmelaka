@@ -241,6 +241,7 @@ Peraturan: Manual bermula 'Menunggu Kelulusan'. Bayarcash/BCL bermula 'Menunggu 
 - `fee_dues.dibayar_sen`: jumlah sudah dibayar; status kekal `Belum Bayar` sehingga penuh. Baki = `jumlah_sen - dibayar_sen`.
 - `payment_items.jumlah_sen`: bahagian bayaran bagi setiap bulan. `payments.separa`, `payments.cara`.
 - `payment_methods`, `expense_categories`, `expenses`, `finance_reports`: lihat `db/schema.sql`.
+- Migrasi 002: `posts.khalayak` TEXT ('awam' lalai, 'ahli'). Pos 'ahli' hanya dibaca dengan sesi yang sah.
 - Akses: `expenses` ditulis oleh Bendahari, dibaca pengurusan; `finance_reports` diterbitkan oleh Bendahari, dibaca semua ahli (agregat sahaja).
 
 ### Feature tanpa jadual sendiri

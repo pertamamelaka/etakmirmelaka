@@ -81,6 +81,21 @@ const au = sql("SELECT tindakan, COUNT(*) AS n FROM audit_log WHERE entiti = 'po
 for (const t of ['CIPTA_POS', 'UBAH_POS', 'PADAM_POS', 'TAMBAH_FAIL_POS', 'BUANG_FAIL_POS']) assert.ok(au.includes(t), t);
 ok('audit: cipta, ubah, padam, tambah/buang fail');
 
+console.log('Laman: Ahli sahaja');
+r = await S.su.post('/api/posts', { jenis: 'pengumuman', tajuk: 'Khalayak salah', kandungan: 'Kandungan cukup panjang.', khalayak: 'semua' }); assert.equal(r.status, 400); assert.ok(r.data.ralat.khalayak); ok('khalayak tidak sah: 400');
+r = await S.su.post('/api/posts', { jenis: 'pengumuman', tajuk: 'RAHSIA mesyuarat agung ahli', kandungan: 'RAHSIA butiran mesyuarat.', status: 'terbit', khalayak: 'ahli', disemat: true }); assert.equal(r.status, 201, JSON.stringify(r.data)); const h1 = r.data.id; const sh = r.data.slug;
+r = await S.su.post(`/api/posts/${h1}/fail`, { peranan: 'lampiran', fail: { nama_asal: 'minit.pdf', data_base64: PDF_B64 } }); const fh = r.data.file.id; r = await S.su.post(`/api/posts/${h1}/fail`, { peranan: 'gambar', fail: { nama_asal: 'm.png', data_base64: png1x1() } }); const gh = r.data.file.id;
+for (const k of ['anon', 'guru', 'admin']) { // laluan awam sentiasa menapis, walaupun dengan sesi (respons boleh dicache)
+  for (const u of ['laman', 'pos?jenis=pengumuman', 'pos?jenis=pengumuman&kategori=Umum']) { r = await S[k].get('/api/public/' + u); assert.equal(r.status, 200); assert.ok(!r.text.includes('RAHSIA') && !r.text.includes(h1), k + u); }
+  for (const u of ['pos/' + sh, 'fail/' + fh, 'fail/' + gh]) { r = await S[k].get('/api/public/' + u); assert.equal(r.status, 404, k + u); } }
+r = await S.anon.get('/api/public/pos?jenis=pengumuman'); assert.equal(r.data.total, sql("SELECT COUNT(*) AS n FROM posts WHERE jenis='pengumuman' AND status='terbit' AND khalayak='awam'")[0].n); ok('laluan awam: tiada tajuk, bilangan, kandungan, lampiran atau gambar pos ahli');
+for (const u of ['laman', 'pos?jenis=pengumuman', 'pos/' + sh, 'fail/' + fh]) { r = await S.anon.get('/api/ahli/' + u); assert.equal(r.status, 401, u); } ok('laluan ahli tanpa sesi: 401');
+for (const k of ['guru', 'bendahari', 'ydp', 'su', 'admin']) { r = await S[k].get('/api/ahli/pos?jenis=pengumuman'); assert.equal(r.status, 200); assert.equal(r.data.items[0].id, h1); assert.equal(r.data.items[0].khalayak, 'ahli'); assert.ok(r.data.items.some((x) => x.khalayak === 'awam')); assert.match(r.headers.get('cache-control'), /no-store/); } ok('semua peranan nampak pos ahli dan awam, tidak dicache');
+r = await S.guru.get('/api/ahli/laman'); assert.equal(r.data.pengumuman[0].id, h1); r = await S.guru.get('/api/ahli/pos/' + sh); assert.equal(r.status, 200); assert.equal(r.data.lampiran.length, 1); assert.match(r.headers.get('cache-control'), /no-store/); r = await S.guru.get('/api/ahli/fail/' + fh); assert.equal(r.status, 200); assert.match(r.headers.get('cache-control'), /no-store/); ok('ahli baca butiran dan lampiran (no-store)');
+r = await S.su.put('/api/posts/' + h1, { status: 'draf' }); assert.equal(r.status, 200); r = await S.guru.get('/api/ahli/pos/' + sh); assert.equal(r.status, 404); r = await S.guru.get('/api/ahli/fail/' + fh); assert.equal(r.status, 404); ok('draf tidak dilihat ahli');
+r = await S.su.put('/api/posts/' + h1, { status: 'terbit', tajuk: 'RAHSIA mesyuarat agung ahli' }); r = await S.anon.get('/api/public/pos/' + sh); assert.equal(r.status, 404); ok('ubah tanpa hantar khalayak: kekal ahli sahaja');
+r = await S.su.put('/api/posts/' + h1, { khalayak: 'awam' }); r = await S.anon.get('/api/public/pos/' + sh); assert.equal(r.status, 200); assert.match(sql(`SELECT ringkasan AS r FROM audit_log WHERE entiti_id='${h1}' ORDER BY rowid DESC LIMIT 1`)[0].r, /khalayak ahli->awam/); r = await S.su.del('/api/posts/' + h1); assert.equal(r.status, 200); ok('tukar kepada awam: diaudit');
+
 console.log('Laman: maklumat hubungi (Tetapan)');
 r = await S.admin.put('/api/settings', { emel_hubungi: 'bukan-emel' }); assert.equal(r.status, 400); ok('emel hubungi tidak sah: 400');
 r = await S.su.put('/api/settings', { telefon_hubungi: '06-1234567' }); assert.equal(r.status, 403); ok('SU tidak boleh ubah tetapan');

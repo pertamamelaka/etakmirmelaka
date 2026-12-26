@@ -9,6 +9,7 @@ const URUS = ['admin', 'ydp', 'su', 'bendahari'];
 // fasa: fasa IPD yang membina skrin ini (untuk paparan "akan datang").
 export const MENU = [
   { key: '', label: 'Dashboard', icon: 'home', roles: ALL, fasa: 1 },
+  { key: 'laman', label: 'Laman Utama', icon: 'globe', roles: ALL, fasa: 10 },
   { key: 'guru', label: 'Senarai Guru', icon: 'users', roles: URUS, group: 'Keahlian', fasa: 2 },
   { key: 'profil', label: 'Profil Saya', icon: 'user', roles: ALL, needMember: true, group: 'Keahlian', fasa: 2 },
   { key: 'import-guru', label: 'Import Guru', icon: 'upload', roles: ['admin', 'su'], group: 'Keahlian', fasa: 2 },
@@ -30,7 +31,6 @@ export const MENU = [
   { key: 'urus-laman', label: 'Laman Web', icon: 'megaphone', roles: ['admin', 'su'], group: 'Pentadbiran', fasa: 10 },
   { key: 'audit', label: 'Audit Log', icon: 'list', roles: ['admin', 'ydp'], group: 'Pentadbiran', fasa: 8 },
   { key: 'akaun', label: 'Akaun Saya', icon: 'shield', roles: ALL, fasa: 1 },
-  { key: 'laman', label: 'Pengumuman & Artikel', icon: 'globe', roles: ALL, fasa: 10 },
 ];
 
 // Bar bawah telefon untuk guru (DBD s.5).

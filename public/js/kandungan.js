@@ -46,5 +46,6 @@ export function postMeta(p, { disemat = false } = {}) {
   return h('div', { class: 'pos-meta' },
     disemat && p.disemat ? h('span', { class: 'chip chip-gold' }, 'Disematkan') : null,
     p.kategori ? h('span', { class: 'chip' }, p.kategori) : null,
+    p.khalayak === 'ahli' ? h('span', { class: 'chip chip-ahli' }, 'Ahli sahaja') : null,
     h('span', { class: 'pos-date' }, fmtDate(p.terbit_pada)));
 }

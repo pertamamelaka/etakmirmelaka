@@ -1,4 +1,4 @@
-// Laman web ahli: pengumuman dan artikel. Awam membaca yang sudah terbit; Admin dan SU menulis.
+// Laman web ahli: pengumuman dan artikel. Awam membaca yang sudah terbit dan khalayak 'awam'; ahli log masuk membaca semua yang sudah terbit; Admin dan SU menulis.
 // Fail pos (gambar muka, lampiran) disimpan di Google Drive dan dihidang melalui Worker, bukan pautan Drive.
 import { json, readJson, bad, notFound, HttpError } from '../lib/http.js';
 import { requireAuth } from '../lib/session.js';
@@ -19,9 +19,14 @@ const MAX_LAMPIRAN = 5;
 const PER_PAGE = 10;
 const LAMAN_KUNCI = ['nama_persatuan', 'no_pendaftaran', 'alamat', 'telefon_hubungi', 'emel_hubungi', 'waktu_operasi', 'tentang_persatuan', 'hero_gambar', 'hero_video'];
 
-// Syarat "boleh dilihat awam": terbit dan tarikh terbit sudah tiba.
-const AWAM = "p.status = 'terbit' AND p.terbit_pada IS NOT NULL AND p.terbit_pada <= ?";
-const COL_RINGKAS = `p.id, p.jenis, p.slug, p.tajuk, p.ringkasan, p.kategori, p.terbit_pada, p.disemat, p.gambar_file_id,
+// Syarat "boleh dilihat": terbit dan tarikh terbit sudah tiba. Awam hanya melihat pos khalayak 'awam'.
+const TERBIT = "p.status = 'terbit' AND p.terbit_pada IS NOT NULL AND p.terbit_pada <= ?";
+const AWAM = `${TERBIT} AND p.khalayak = 'awam'`;
+// Laluan /api/public dan /api/ahli berasingan supaya respons ahli tidak pernah masuk cache awam.
+const UNTUK_AWAM = { syarat: AWAM, cache: 'public, max-age=60', cacheFail: 'public, max-age=3600' };
+const UNTUK_AHLI = { syarat: TERBIT, cache: 'private, no-store', cacheFail: 'private, no-store' };
+const KHALAYAK = ['awam', 'ahli'];
+const COL_RINGKAS = `p.id, p.jenis, p.slug, p.tajuk, p.ringkasan, p.kategori, p.terbit_pada, p.disemat, p.khalayak, p.gambar_file_id,
   (SELECT COUNT(*) FROM post_files f WHERE f.post_id = p.id AND f.peranan = 'lampiran') AS bil_lampiran`;
 
 /** Slug ASCII daripada tajuk: huruf kecil, sengkang, maks 80 aksara. */
@@ -62,6 +67,7 @@ function validate(b, jenis) {
   if (kandungan.length < 10) ralat.kandungan = 'Kandungan wajib (sekurang-kurangnya 10 aksara).';
   if (!KATEGORI[jenis].includes(kategori)) ralat.kategori = 'Kategori tidak sah.';
   if (b.status !== undefined && !['draf', 'terbit'].includes(b.status)) ralat.status = 'Status tidak sah.';
+  if (b.khalayak !== undefined && !KHALAYAK.includes(b.khalayak)) ralat.khalayak = 'Pilihan khalayak tidak sah.';
   if (Object.keys(ralat).length) throw new HttpError(400, 'VALIDASI', 'Sila lengkapkan borang.', { ralat });
   return { tajuk, ringkasan: ringkasan || null, kandungan, kategori };
 }
@@ -72,26 +78,35 @@ export function cleanBody(v) {
     .replace(/\n{3,}/g, '\n\n').trim().slice(0, 20000);
 }
 
-// ---------------- Awam (tiada sesi) ----------------
+// ---------------- Bacaan: awam (tiada sesi) dan ahli (perlu sesi) ----------------
+
+export const publicHome = (r, e) => home(e, UNTUK_AWAM);
+export const publicList = (r, e) => senarai(r, e, UNTUK_AWAM);
+export const publicGet = (r, e, slug) => butiran(e, slug, UNTUK_AWAM);
+export const publicFile = (r, e, id) => failPos(e, id, UNTUK_AWAM);
+export const ahliHome = async (r, e) => { await requireAuth(r, e); return home(e, UNTUK_AHLI); };
+export const ahliList = async (r, e) => { await requireAuth(r, e); return senarai(r, e, UNTUK_AHLI); };
+export const ahliGet = async (r, e, slug) => { await requireAuth(r, e); return butiran(e, slug, UNTUK_AHLI); };
+export const ahliFile = async (r, e, id) => { await requireAuth(r, e); return failPos(e, id, UNTUK_AHLI); };
 
 /** Data halaman hadapan: maklumat persatuan, pengumuman terkini (disemat dahulu) dan artikel terkini. */
-export async function publicHome(request, env) {
+async function home(env, untuk) {
   const now = nowIso();
   const [st, peng, art] = await env.DB.batch([
     env.DB.prepare(`SELECT kunci, nilai FROM settings WHERE kunci IN (${LAMAN_KUNCI.map(() => '?').join(',')})`).bind(...LAMAN_KUNCI),
-    env.DB.prepare(`SELECT ${COL_RINGKAS} FROM posts p WHERE p.jenis = 'pengumuman' AND ${AWAM} ORDER BY p.disemat DESC, p.terbit_pada DESC LIMIT 6`).bind(now),
-    env.DB.prepare(`SELECT ${COL_RINGKAS} FROM posts p WHERE p.jenis = 'artikel' AND ${AWAM} ORDER BY p.terbit_pada DESC LIMIT 3`).bind(now),
+    env.DB.prepare(`SELECT ${COL_RINGKAS} FROM posts p WHERE p.jenis = 'pengumuman' AND ${untuk.syarat} ORDER BY p.disemat DESC, p.terbit_pada DESC LIMIT 6`).bind(now),
+    env.DB.prepare(`SELECT ${COL_RINGKAS} FROM posts p WHERE p.jenis = 'artikel' AND ${untuk.syarat} ORDER BY p.terbit_pada DESC LIMIT 3`).bind(now),
   ]);
   const info = Object.fromEntries(LAMAN_KUNCI.map((k) => [k, '']));
   for (const x of st.results) info[x.kunci] = x.nilai ?? '';
-  return json({ ok: true, info, pengumuman: peng.results, artikel: art.results }, 200, { 'Cache-Control': 'public, max-age=60' });
+  return json({ ok: true, info, pengumuman: peng.results, artikel: art.results }, 200, { 'Cache-Control': untuk.cache });
 }
 
-export async function publicList(request, env) {
+async function senarai(request, env, untuk) {
   const p = new URL(request.url).searchParams;
   const jenis = p.get('jenis');
   if (!JENIS.includes(jenis)) throw bad('Jenis tidak sah.');
-  const where = ['p.jenis = ?', AWAM]; const binds = [jenis, nowIso()];
+  const where = ['p.jenis = ?', untuk.syarat]; const binds = [jenis, nowIso()];
   const kat = p.get('kategori');
   if (kat) { if (!KATEGORI[jenis].includes(kat)) throw bad('Kategori tidak sah.'); where.push('p.kategori = ?'); binds.push(kat); }
   const page = pageNum(p.get('page'), 500);
@@ -101,26 +116,26 @@ export async function publicList(request, env) {
     env.DB.prepare(`SELECT COUNT(*) AS n FROM posts p WHERE ${w}`).bind(...binds),
     env.DB.prepare(`SELECT ${COL_RINGKAS} FROM posts p WHERE ${w} ORDER BY ${order} LIMIT ${PER_PAGE} OFFSET ${(page - 1) * PER_PAGE}`).bind(...binds),
   ]);
-  return json({ ok: true, page, per_page: PER_PAGE, total: total.results[0].n, kategori: KATEGORI[jenis], items: rows.results }, 200, { 'Cache-Control': 'public, max-age=60' });
+  return json({ ok: true, page, per_page: PER_PAGE, total: total.results[0].n, kategori: KATEGORI[jenis], items: rows.results }, 200, { 'Cache-Control': untuk.cache });
 }
 
-export async function publicGet(request, env, slug) {
+async function butiran(env, slug, untuk) {
   const p = await env.DB.prepare(
-    `SELECT p.id, p.jenis, p.slug, p.tajuk, p.ringkasan, p.kandungan, p.kategori, p.terbit_pada, p.disemat, p.gambar_file_id, p.updated_at
-       FROM posts p WHERE p.slug = ? AND ${AWAM}`
+    `SELECT p.id, p.jenis, p.slug, p.tajuk, p.ringkasan, p.kandungan, p.kategori, p.terbit_pada, p.disemat, p.khalayak, p.gambar_file_id, p.updated_at
+       FROM posts p WHERE p.slug = ? AND ${untuk.syarat}`
   ).bind(String(slug).slice(0, 100), nowIso()).first();
   if (!p) throw notFound('Halaman tidak dijumpai.');
   const f = await env.DB.prepare("SELECT id, nama_asal, mime, saiz FROM post_files WHERE post_id = ? AND peranan = 'lampiran' ORDER BY created_at").bind(p.id).all();
-  return json({ ok: true, post: p, lampiran: f.results }, 200, { 'Cache-Control': 'public, max-age=60' });
+  return json({ ok: true, post: p, lampiran: f.results }, 200, { 'Cache-Control': untuk.cache });
 }
 
 /** Fail pos yang sudah terbit sahaja. Draf atau berjadual: 404. */
-export async function publicFile(request, env, fileId) {
+async function failPos(env, fileId, untuk) {
   const f = await env.DB.prepare(
-    `SELECT f.* FROM post_files f JOIN posts p ON p.id = f.post_id WHERE f.id = ? AND ${AWAM}`
+    `SELECT f.* FROM post_files f JOIN posts p ON p.id = f.post_id WHERE f.id = ? AND ${untuk.syarat}`
   ).bind(fileId, nowIso()).first();
   if (!f) throw notFound('Fail tidak dijumpai.');
-  return streamFile(env, f, 'public, max-age=3600');
+  return streamFile(env, f, untuk.cacheFail);
 }
 
 async function streamFile(env, f, cache) {
@@ -187,13 +202,14 @@ export async function createPost(request, env) {
   let terbit = parseTerbit(b.terbit_pada);
   if (status === 'terbit' && !terbit) terbit = nowIso();
   const disemat = jenis === 'pengumuman' && b.disemat ? 1 : 0;
+  const khalayak = b.khalayak || 'awam';
   const id = crypto.randomUUID();
   const slug = await uniqueSlug(env, v.tajuk);
   const now = nowIso();
   await env.DB.batch([
-    env.DB.prepare(`INSERT INTO posts (id, jenis, slug, tajuk, ringkasan, kandungan, kategori, status, terbit_pada, disemat, penulis_user_id, updated_by, created_at, updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, jenis, slug, v.tajuk, v.ringkasan, v.kandungan, v.kategori, status, terbit, disemat, s.user_id, s.user_id, now, now),
-    auditStmt(env, { user_id: s.user_id, tindakan: 'CIPTA_POS', entiti: 'posts', entiti_id: id, ringkasan: `${jenis} ${status}: ${v.tajuk.slice(0, 80)}`, ip: s.ip }),
+    env.DB.prepare(`INSERT INTO posts (id, jenis, slug, tajuk, ringkasan, kandungan, kategori, status, terbit_pada, disemat, penulis_user_id, updated_by, created_at, updated_at, khalayak)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, jenis, slug, v.tajuk, v.ringkasan, v.kandungan, v.kategori, status, terbit, disemat, s.user_id, s.user_id, now, now, khalayak),
+    auditStmt(env, { user_id: s.user_id, tindakan: 'CIPTA_POS', entiti: 'posts', entiti_id: id, ringkasan: `${jenis} ${status}${khalayak === 'ahli' ? ' (ahli sahaja)' : ''}: ${v.tajuk.slice(0, 80)}`, ip: s.ip }),
   ]);
   return json({ ok: true, id, slug }, 201);
 }
@@ -207,6 +223,7 @@ export async function updatePost(request, env, id) {
   let terbit = b.terbit_pada === undefined ? p.terbit_pada : parseTerbit(b.terbit_pada);
   if (status === 'terbit' && !terbit) terbit = nowIso();
   const disemat = p.jenis === 'pengumuman' ? (b.disemat === undefined ? p.disemat : (b.disemat ? 1 : 0)) : 0;
+  const khalayak = b.khalayak === undefined ? p.khalayak : b.khalayak;
   // Slug kekal selepas pos pernah terbit supaya pautan yang dikongsi tidak rosak.
   const slug = p.status === 'draf' && v.tajuk !== p.tajuk ? await uniqueSlug(env, v.tajuk, id) : p.slug;
   const now = nowIso();
@@ -216,9 +233,10 @@ export async function updatePost(request, env, id) {
   if (status !== p.status) ubah.push(`status ${p.status}->${status}`);
   if (terbit !== p.terbit_pada) ubah.push('tarikh terbit');
   if (disemat !== p.disemat) ubah.push(disemat ? 'disemat' : 'nyahsemat');
+  if (khalayak !== p.khalayak) ubah.push(`khalayak ${p.khalayak}->${khalayak}`);
   await env.DB.batch([
-    env.DB.prepare('UPDATE posts SET slug = ?, tajuk = ?, ringkasan = ?, kandungan = ?, kategori = ?, status = ?, terbit_pada = ?, disemat = ?, updated_by = ?, updated_at = ? WHERE id = ?')
-      .bind(slug, v.tajuk, v.ringkasan, v.kandungan, v.kategori, status, terbit, disemat, s.user_id, now, id),
+    env.DB.prepare('UPDATE posts SET slug = ?, tajuk = ?, ringkasan = ?, kandungan = ?, kategori = ?, status = ?, terbit_pada = ?, disemat = ?, khalayak = ?, updated_by = ?, updated_at = ? WHERE id = ?')
+      .bind(slug, v.tajuk, v.ringkasan, v.kandungan, v.kategori, status, terbit, disemat, khalayak, s.user_id, now, id),
     auditStmt(env, { user_id: s.user_id, tindakan: 'UBAH_POS', entiti: 'posts', entiti_id: id, ringkasan: (ubah.join(', ') || 'tiada perubahan utama').slice(0, 200), ip: s.ip }),
   ]);
   return json({ ok: true, id, slug });
