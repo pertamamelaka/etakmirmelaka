@@ -513,3 +513,13 @@ tr.dipilih td { background: #F1F7F3; }
 .status-tahun > div { display: grid; grid-template-columns: 40px 1fr 76px; gap: var(--s3); align-items: center; font-size: 14px; }
 .status-tahun .bar-status { margin: 0; } .status-tahun .num { text-align: right; }
 .dua-lajur { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+/* Borang maklumat ahli */
+.borang-ahli { max-width: 520px; }
+.auth-logo.sm { width: 84px; height: auto; }
+.notis-ringkas { font-size: 14px; max-height: none; margin-bottom: var(--s4); }
+.notis-ringkas p { margin: 0; }
+.senarai-amaran { margin: 0; padding-left: 18px; font-size: 14px; }
+.field .check-row { display: flex; font-weight: 400; margin: var(--s2) 0 0; }
+.senarai-amaran.merah { color: var(--danger); font-weight: 600; text-align: left; }
+@media (max-width: 639px) { .table td.sel-kosong { display: none; } .borang-ahli { padding: var(--s4); } }

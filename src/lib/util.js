@@ -73,7 +73,7 @@ export function rm(sen) {
 }
 
 export function normPhone(v) {
-  const p = String(v ?? '').replace(/[\s-]/g, '');
+  const p = String(v ?? '').replace(/[\s-]/g, '').replace(/^\+?60(?=1)/, '0');
   if (!p) return { value: null };
   if (!/^01\d{8,9}$/.test(p)) return { error: 'No. telefon mesti format 01xxxxxxxx (10-11 digit).' };
   return { value: p };
@@ -83,6 +83,15 @@ export function normEmail(v) {
   if (!e) return { value: null };
   if (e.length > 250 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return { error: 'Email tidak sah.' };
   return { value: e };
+}
+
+/** Alamat surat-menyurat: satu perenggan, mesti ada poskod 5 digit. */
+export function normAlamat(v) {
+  const a = noFormula(String(v ?? '').replace(/\s*[\r\n]+\s*/g, ', ')).replace(/\s+/g, ' ').replace(/(,\s*)+/g, ', ').replace(/,\s*$/, '');
+  if (!a) return { value: null };
+  if (a.length > 300) return { error: 'Alamat terlalu panjang (maks 300 aksara).' };
+  if (a.length < 15 || !/(^|\D)\d{5}(\D|$)/.test(a)) return { error: 'Isi alamat penuh: no. rumah, jalan, poskod 5 digit, bandar dan negeri.' };
+  return { value: a };
 }
 
 /** Pembantu senarai id untuk IN (...). D1 had 100 parameter per kenyataan. */

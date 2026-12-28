@@ -52,6 +52,7 @@ const COLS = [
   { key: 'daerah', label: 'Daerah', names: ['daerah'] },
   { key: 'emel', label: 'Emel (pilihan)', names: ['emel', 'email', 'emailguru', 'alamatemel'], optional: true },
   { key: 'telefon', label: 'Telefon', names: ['telefon', 'notelefon', 'notel', 'nohp'], optional: true },
+  { key: 'alamat', label: 'Alamat', names: ['alamat', 'alamatrumah'], optional: true },
   { key: 'status', label: 'Status', names: ['status', 'statusahli'], optional: true },
   { key: 'tahun_mula', label: 'Tahun Mula', names: ['tahunmula'], optional: true },
   { key: 'tahun_tamat', label: 'Tahun Tamat', names: ['tahuntamat'], optional: true },
@@ -147,7 +148,7 @@ export async function renderImportGuru(main) {
     h('h1', {}, 'Import Guru'),
     h('section', { class: 'card' },
       h('p', {}, 'Fail Excel (.xlsx) atau CSV dengan lajur ', h('strong', {}, 'Nama'), ', ', h('strong', {}, 'No. IC'), ' dan ', h('strong', {}, 'Daerah'), ' (Melaka Tengah, Alor Gajah, Jasin). Lajur ', h('strong', {}, 'Emel'), ' pilihan tetapi disyorkan: guru yang ada emel boleh dijemput dan menetapkan semula kata laluan sendiri.'),
-      h('p', { class: 'caption' }, 'Langkah 1: semak (tiada data disimpan). Langkah 2: import. Lajur pilihan lain: Telefon, Status (Aktif, Berhenti, Pencen, Meninggal Dunia), Tahun Mula dan Tahun Tamat. Tahun Tamat wajib bagi ahli yang tidak aktif; tunggakan mereka sehingga tahun itu kekal dalam rekod.'),
+      h('p', { class: 'caption' }, 'Langkah 1: semak (tiada data disimpan). Langkah 2: import. Lajur pilihan lain: Telefon, Alamat (dengan poskod), Status (Aktif, Berhenti, Pencen, Meninggal Dunia), Tahun Mula dan Tahun Tamat. Tahun Tamat wajib bagi ahli yang tidak aktif; tunggakan mereka sehingga tahun itu kekal dalam rekod.'),
       template, alert,
       h('div', { class: 'toolbar mt' }, input, semak)),
     result, history);

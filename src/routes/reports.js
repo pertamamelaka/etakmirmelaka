@@ -104,6 +104,14 @@ export async function dashboard(request, env) {
     }
     if (!bayarcashReady(env)) amaran.push({ jenis: 'info', mesej: 'Bayaran online belum diaktifkan (kunci Bayarcash belum dipasang). Guru hanya boleh bayar melalui slip.' });
   }
+  if (['admin', 'su'].includes(s.role)) {
+    const n = await one(env, "SELECT COUNT(*) AS n FROM borang_ahli WHERE status = 'Menunggu'");
+    if (n) amaran.push({ jenis: 'info', mesej: `${n} borang maklumat ahli menunggu semakan.`, pautan: 'borang-ahli' });
+  }
+  if (s.member_id) {
+    const m = await env.DB.prepare('SELECT no_telefon, alamat FROM members WHERE id = ?').bind(s.member_id).first();
+    if (m && (!m.no_telefon || !m.alamat)) amaran.push({ jenis: 'info', mesej: 'Maklumat anda belum lengkap. Sila isi no. telefon dan alamat rumah.', pautan: 'profil' });
+  }
   return json({ ok: true, role: s.role, kad, amaran });
 }
 

@@ -25,7 +25,7 @@ export async function renderDashboard(main, ctx) {
   );
   try {
     const d = await api('/dashboard');
-    notes.replaceChildren(...d.amaran.map((a) => h('div', { class: `alert alert-${a.jenis}` }, a.mesej)));
+    notes.replaceChildren(...d.amaran.map((a) => h('div', { class: `alert alert-${a.jenis}` }, a.mesej, a.pautan ? [' ', h('a', { href: '#/' + a.pautan }, 'Buka')] : null)));
     cards.replaceChildren(...d.kad.map((k) => {
       const v = k.jenis === 'rm' ? rmText(k.nilai) : String(k.nilai);
       const body = [h('div', { class: 'stat-label' }, k.label), h('div', { class: 'stat-value num' }, v)];

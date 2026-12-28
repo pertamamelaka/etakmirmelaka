@@ -21,7 +21,7 @@ r = await S.ydp.get('/api/members/' + U.guru.member); assert.equal(r.data.boleh_
 
 console.log('Fasa 2: Tambah & edit (2.2)');
 sql(`UPDATE fee_rates SET kadar_tahunan_sen = 6000, kadar_bulanan_sen = 500, aktif = 1 WHERE tahun = ${Y}`);
-const baru = { nama: '  =hyperlink("x")  zainal bin ujian', ic_no: '850505-04-5005', daerah_id: 2, no_telefon: '012-345 6789', email: 'Zainal@Contoh.MY', tarikh_mula_yuran: `${Y}-03-01`, sekolah: 'SK Ujian' };
+const baru = { nama: '  =hyperlink("x")  zainal bin ujian', ic_no: '850505-04-5005', daerah_id: 2, no_telefon: '012-345 6789', email: 'Zainal@Contoh.MY', tarikh_mula_yuran: `${Y}-03-01`, alamat: 'No 1, Jalan Ujian, 75450 Ayer Keroh, Melaka', sekolah: 'SK Ujian' };
 r = await S.bendahari.post('/api/members', baru); assert.equal(r.status, 403); ok('bendahari tidak boleh tambah guru (403)');
 r = await S.su.post('/api/members', { ...baru, ic_no: '12345', email: 'bukan-email', no_telefon: '999' }); assert.equal(r.status, 400);
 assert.ok(r.data.ralat.ic_no && r.data.ralat.email && r.data.ralat.no_telefon); ok('validasi: IC, email, telefon salah dipulangkan per medan');

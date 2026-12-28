@@ -31,7 +31,7 @@ kumpulan() {
 }
 FAIL=0
 kumpulan a 0 mock fasa2 fasa3 fasa4 fasa5 fasa6 fasa7 fasa8 fasa9 pentest & PIDS+=($!)
-kumpulan b 10 mock fasa2 fasa3 fasa4 laman drive emel & PIDS+=($!)
+kumpulan b 10 mock fasa2 fasa3 fasa4 laman drive emel borang & PIDS+=($!)
 kumpulan d 30 mock google alat fasa0 fasa1 & PIDS+=($!)
 kumpulan c 20 "" gmail separa kewangan migrasi & PIDS+=($!)
 for p in "${PIDS[@]}"; do wait "$p" || FAIL=1; done

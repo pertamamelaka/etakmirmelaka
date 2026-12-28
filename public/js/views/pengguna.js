@@ -109,7 +109,7 @@ export async function renderPengguna(main, ctx) {
   invBtn.addEventListener('click', () => busy(invBtn, async () => {
     const ids = [...state.selected]; const j = jum();
     try {
-      for (let i = 0; i < ids.length; i += 20) tambah(j, await api('/admin/jemputan', { method: 'POST', body: { member_ids: ids.slice(i, i + 20) } }));
+      for (let i = 0; i < ids.length; i += 5) tambah(j, await api('/admin/jemputan', { method: 'POST', body: { member_ids: ids.slice(i, i + 5) } }));
       state.selected.clear(); load(); laporJemputan(j);
     } catch (e) { toast(e.message, 'error'); if (j.dihantar) load(); }
   }));

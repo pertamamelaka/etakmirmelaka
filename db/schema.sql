@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS members (
   waris_nama TEXT, waris_telefon TEXT, catatan TEXT,
   created_by TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  alamat TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_members_daerah ON members(daerah_id);
 CREATE INDEX IF NOT EXISTS idx_members_status ON members(status);
@@ -345,3 +346,18 @@ CREATE TABLE IF NOT EXISTS finance_reports (
   diterbit_oleh TEXT NOT NULL REFERENCES users(id),
   diterbit_pada TEXT NOT NULL
 );
+
+-- Borang kemas kini maklumat ahli (menunggu kelulusan Admin/SU). Maklumat hubungan dibuang selepas diproses.
+CREATE TABLE IF NOT EXISTS borang_ahli (
+  id TEXT PRIMARY KEY,
+  ic_no TEXT NOT NULL CHECK (length(ic_no) = 12),
+  nama TEXT NOT NULL,
+  email TEXT, no_telefon TEXT, alamat TEXT,
+  status TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status IN ('Menunggu','Diluluskan','Ditolak')),
+  versi_notis TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  diproses_oleh TEXT REFERENCES users(id),
+  diproses_pada TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_borang_status ON borang_ahli(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_borang_ic ON borang_ahli(ic_no);

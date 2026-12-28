@@ -39,7 +39,7 @@ set(A, 'a.guru@contoh.my'); set(B, null); set(C, 'c.guru@contoh.my'); set(D, 'd.
 
 console.log('Emel: jemputan oleh admin');
 r = await S.guru.post('/api/admin/jemputan', { member_ids: [A.id] }); assert.equal(r.status, 403); r = await anon.post('/api/admin/jemputan', { member_ids: [A.id] }); assert.equal(r.status, 401); ok('jemputan: admin sahaja');
-r = await S.admin.post('/api/admin/jemputan', { member_ids: Array(21).fill(0).map((_, i) => 'x' + i) }); assert.equal(r.status, 400); ok('had 20 guru setiap panggilan');
+r = await S.admin.post('/api/admin/jemputan', { member_ids: Array(6).fill(0).map((_, i) => 'x' + i) }); assert.equal(r.status, 400); ok('had 5 guru setiap panggilan');
 r = await S.admin.post('/api/admin/jemputan', { member_ids: [A.id, B.id] });
 assert.equal(r.status, 200); assert.equal(r.data.dihantar, 1); assert.equal(r.data.tiada_emel, 1); ok('jemputan: A dihantar, B (tiada emel) dilangkau');
 let ob = await outbox(); assert.equal(ob.length, 1); const mA = ob[0];
@@ -116,7 +116,7 @@ const dijemput = sql("SELECT COUNT(DISTINCT member_id) AS n FROM activation_code
 
 console.log('Emel: tukar emel membatalkan pautan, import, emel ujian');
 await reset(); const icE = '98' + String(Date.now()).slice(-10);
-r = await S.admin.post('/api/members', { nama: 'TUKAR EMEL UJIAN', ic_no: icE, daerah_id: 1, email: 'lama.e@contoh.my', tarikh_mula_yuran: '2026-01-01' }); assert.equal(r.status, 201); const eId = r.data.id;
+r = await S.admin.post('/api/members', { nama: 'TUKAR EMEL UJIAN', ic_no: icE, daerah_id: 1, email: 'lama.e@contoh.my', no_telefon: '0120000001', alamat: 'No 1, Jalan Ujian, 75450 Ayer Keroh, Melaka', tarikh_mula_yuran: '2026-01-01' }); assert.equal(r.status, 201); const eId = r.data.id;
 await S.admin.post('/api/admin/jemputan', { member_ids: [eId] }); const tokE = linkDari((await outbox())[0]); assert.ok(tokE);
 r = await S.admin.put('/api/members/' + eId, { email: 'baharu.e@contoh.my' }); assert.equal(r.status, 200);
 r = await anon.post('/api/auth/pautan/semak', { token: tokE }); assert.equal(r.data.sah, false); ok('admin tukar emel guru: pautan lama dibatalkan');

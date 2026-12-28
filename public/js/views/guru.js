@@ -2,6 +2,7 @@
 import { h, mount, alertBox, busy, toast, modal, badge, fmtDate, field, ROLE_LABEL } from '../ui.js';
 import { api } from '../api.js';
 import { uploadFile } from '../files.js';
+import { medanAlamat, kotakTiadaEmel } from './borang-ahli.js';
 
 const STATUS = ['Aktif', 'Berhenti', 'Pencen', 'Meninggal Dunia'];
 const STATUS_KIND = { Aktif: 'success', Berhenti: 'muted', Pencen: 'info', 'Meninggal Dunia': 'muted' };
@@ -59,7 +60,7 @@ async function renderList(main, ctx) {
           h('td', { 'data-label': 'No. IC', class: 'num' }, m.ic_no),
           h('td', { 'data-label': 'Daerah' }, m.daerah),
           h('td', { 'data-label': 'Sekolah' }, m.sekolah || '-'),
-          h('td', { 'data-label': 'Status' }, statusBadge(m.status)))));
+          h('td', { 'data-label': 'Status' }, statusBadge(m.status), m.belum_lengkap && m.status === 'Aktif' ? [' ', badge('Belum lengkap', 'warning')] : null))));
       }
       const pages = Math.max(1, Math.ceil(d.total / d.per_page));
       pager.replaceChildren(
@@ -116,6 +117,7 @@ async function renderProfile(main, ctx, id, self = false) {
     ['Tarikh lantik', m.tarikh_lantik ? fmtDate(m.tarikh_lantik) : '-'], ['Mula yuran', fmtDate(m.tarikh_mula_yuran)],
   ];
   if ('no_telefon' in m) rows.push(['No. telefon', dash(m.no_telefon)], ['Email', dash(m.email)], ['Waris', dash(m.waris_nama)], ['Tel. waris', dash(m.waris_telefon)]);
+  if ('alamat' in m) rows.push(['Alamat rumah', dash(m.alamat)]);
   if ('catatan' in m) rows.push(['Catatan', dash(m.catatan)]);
   if (d.akaun) rows.push(['Akaun', `${ROLE_LABEL[d.akaun.role]}${d.akaun.aktif ? '' : ' (dinyahaktif)'}${d.akaun.ada_gmail ? ' · Gmail dipautkan' : ''}`]);
   else if (!self && d.akaun === null && u.role !== 'guru') rows.push(['Akaun', 'Belum diaktifkan']);
@@ -123,7 +125,7 @@ async function renderProfile(main, ctx, id, self = false) {
   const actions = h('div', { class: 'actions' });
   if (d.boleh_edit) actions.append(h('a', { class: 'btn btn-primary', href: `#/guru/${id}/edit` }, 'Edit maklumat'));
   if (d.sendiri && !d.boleh_edit) {
-    const b = h('button', { class: 'btn btn-primary' }, 'Kemas kini telefon / email');
+    const b = h('button', { class: 'btn btn-primary' }, 'Kemas kini telefon, email dan alamat');
     b.addEventListener('click', () => selfEdit(m, reload));
     actions.append(b);
   }
@@ -144,15 +146,16 @@ async function renderProfile(main, ctx, id, self = false) {
 function selfEdit(m, done) {
   const tel = field({ label: 'No. telefon', name: 'no_telefon', type: 'tel', attrs: { value: m.no_telefon || '', inputmode: 'numeric', autocomplete: 'tel' }, hint: 'Contoh: 0123456789' });
   const em = field({ label: 'Email', name: 'email', type: 'email', attrs: { value: m.email || '', autocomplete: 'email' } });
+  const al = medanAlamat(m.alamat, { required: false });
   const alert = alertBox();
   modal({
-    title: 'Kemas kini hubungan', body: h('div', {}, alert, tel, em),
+    title: 'Kemas kini hubungan', body: h('div', {}, alert, tel, em, al),
     actions: [
       { label: 'Batal', class: 'btn-secondary', onClick: (close) => close() },
       { label: 'Simpan', class: 'btn-primary', onClick: (close, b) => busy(b, async () => {
-        tel.setError(''); em.setError('');
-        try { await api('/members/' + m.id, { method: 'PUT', body: { no_telefon: tel.input.value, email: em.input.value } }); toast('Disimpan.'); close(); done(); }
-        catch (e) { const r = e.data && e.data.ralat; if (r) { tel.setError(r.no_telefon); em.setError(r.email); } else alert.show(e.message); }
+        tel.setError(''); em.setError(''); al.setError('');
+        try { await api('/members/' + m.id, { method: 'PUT', body: { no_telefon: tel.input.value, email: em.input.value, alamat: al.input.value } }); toast('Disimpan.'); close(); done(); }
+        catch (e) { const r = e.data && e.data.ralat; if (r) { tel.setError(r.no_telefon); em.setError(r.email); al.setError(r.alamat); } else alert.show(e.message); }
       }) },
     ],
   });
@@ -161,7 +164,8 @@ function selfEdit(m, done) {
 // ---------- S-07 ----------
 async function renderForm(main, ctx, id) {
   if (!EDIT.includes(ctx.state.user.role)) { main.append(h('h1', {}, 'Tiada kebenaran')); return; }
-  const m = id ? (await api('/members/' + id)).member : { status: 'Aktif', tarikh_mula_yuran: '2020-01-01' };
+  const m = id ? (await api('/members/' + id)).member : { status: 'Aktif', tarikh_mula_yuran: '2020-01-01', ...(ctx.state.guruBaru || {}) }; // guruBaru: diisi dari Borang Maklumat Ahli
+  ctx.state.guruBaru = null;
   const daerah = await getDaerah();
   const alert = alertBox();
   const F = {};
@@ -178,7 +182,9 @@ async function renderForm(main, ctx, id) {
   add('ic_no', 'No. IC', { required: true, attrs: { inputmode: 'numeric', maxlength: 14 }, hint: '12 digit, tanpa sengkang.' });
   selectField('daerah_id', 'Daerah', [['', 'Pilih daerah'], ...daerah.map((d) => [d.id, d.nama])], true);
   add('sekolah', 'Sekolah'); add('jawatan', 'Jawatan');
-  add('no_telefon', 'No. telefon', { type: 'tel', attrs: { inputmode: 'numeric' } }); add('email', 'Email', { type: 'email' });
+  add('no_telefon', 'No. telefon', { type: 'tel', required: !id, attrs: { inputmode: 'numeric' } }); add('email', 'Email', { type: 'email', required: !id });
+  const tiada = id ? null : kotakTiadaEmel(F.email, 'Tiada emel (akaun dibuka dengan kod WhatsApp)'); if (tiada) F.email.append(tiada);
+  F.alamat = medanAlamat(val('alamat'), { required: !id });
   add('tarikh_lantik', 'Tarikh lantik', { type: 'date' });
   add('tarikh_mula_yuran', 'Tarikh mula yuran', { type: 'date', required: true, hint: 'Jadual yuran dijana mulai bulan ini.' });
   selectField('status', 'Status keahlian', STATUS.map((s) => [s, s]), true);
@@ -202,6 +208,7 @@ async function renderForm(main, ctx, id) {
       alert.show('');
       const body = {};
       for (const [k, f] of Object.entries(F)) body[k] = f.input.value;
+      if (tiada) body.tiada_emel = tiada.input.checked;
       try {
         const r = id ? await api('/members/' + id, { method: 'PUT', body }) : await api('/members', { method: 'POST', body });
         toast(id ? 'Maklumat guru dikemas kini.' : 'Guru ditambah.');

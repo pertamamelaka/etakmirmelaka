@@ -50,7 +50,7 @@ Tekan **Semua tahun** untuk carta gabungan, atau tekan tahun yang anda mahu (cth
 **Aduan** > **+ Hantar aduan**. Aduan hanya dilihat YDP, Setiausaha dan Admin. Status dikemas kini di senarai aduan.
 
 ### Profil
-**Profil Saya**: kemas kini telefon, email dan gambar. Maklumat lain (nama, IC, daerah) hanya boleh diubah oleh Setiausaha/Admin; maklumkan jika salah.
+**Profil Saya**: kemas kini telefon, email, alamat rumah dan gambar. Alamat hanya dilihat oleh anda, Admin dan Setiausaha. Maklumat lain (nama, IC, daerah) hanya boleh diubah oleh Setiausaha/Admin; maklumkan jika salah.
 
 ---
 
@@ -79,6 +79,7 @@ Dashboard memaparkan bilangan bayaran menunggu kelulusan, kutipan tahun/bulan in
 | Tugas | Skrin | Langkah |
 |-------|-------|---------|
 | Urus guru | **Senarai Guru** | Tambah, ubah maklumat, tukar status (Berhenti/Pencen/Meninggal Dunia) dengan tarikh. Yuran selepas tarikh status dikecualikan automatik. |
+| Kumpul emel, telefon dan alamat ahli | **Borang Maklumat Ahli** | **Buka borang**, kongsi pautan dalam kumpulan rasmi, semak dan luluskan. Lihat seksyen 8. |
 | Import guru | **Import Guru** | Muat turun templat (CSV), isi dalam Excel, pratonton, betulkan ralat, import. |
 | Tuntutan | **Tuntutan** | Peringkat **Semak**: pastikan dokumen lengkap. **Pulang kepada guru** jika tidak lengkap (wajib nyatakan sebab). Anda tidak boleh menyemak tuntutan sendiri. |
 | Aduan | **Aduan** | Tukar status (Baharu > Dalam Semakan > Selesai), tulis catatan dalaman (tidak dilihat pengadu). Setiap kali aduan dibuka direkod dalam audit. |
@@ -138,3 +139,17 @@ Sesiapa (cth pihak sekolah) boleh semak kesahihan resit di `/#/semak-resit` deng
 
 ### Bayaran lama yang belum masuk (Admin)
 **Import Bayaran Lama** > pilih fail > **Semak fail**. Baris yang sudah ada diasingkan; senarai **Belum masuk** menunjukkan nama, tahun dan sebab. Lengkapkan No. IC dalam Excel, **Import Guru**, **Jana semula** tahun berkenaan di Kadar Yuran, kemudian import fail bayaran yang sama sekali lagi.
+
+## 8. Borang Maklumat Ahli (Admin dan Setiausaha)
+
+1. **Keahlian > Borang Maklumat Ahli** > isi tarikh tutup (pilihan) > **Buka borang**.
+2. **Salin pautan** atau **Kongsi di WhatsApp**. Kongsi dalam kumpulan rasmi sahaja.
+3. Ahli mengisi No. IC, nama, telefon, emel (atau tanda "Saya tiada emel") dan alamat. Borang tidak menunjukkan data sedia ada, dan tidak memberitahu sama ada IC itu wujud.
+4. Borang yang IC dan namanya sepadan sudah bertanda. Tekan **Luluskan ... yang dipilih**. Rekod dikemas kini dan jemputan akaun (sah 7 hari) dihantar ke emel ahli.
+5. Yang bertanda merah perlu dibuka satu demi satu. Hubungi ahli dahulu sebelum meluluskan. Untuk "IC tiada dalam Senarai Guru", tekan **Tambah ke Senarai Guru**; borang dipadankan sendiri selepas itu.
+6. Ahli tanpa emel: Admin jana kod di **Urus Pengguna** dan hantar melalui WhatsApp.
+7. Bahagian **Kemajuan** menunjukkan siapa belum isi; muat turun CSV untuk susulan.
+8. Selesai: **Tutup borang**. Jika pautan tersebar ke luar, tekan **Tukar pautan**.
+
+Ahli yang sudah ada akaun tidak boleh menukar emel melalui borang ini; mereka menukarnya sendiri di **Profil Saya**.
+Guru baharu (**Tambah Guru**): telefon dan alamat wajib, emel wajib kecuali ditanda "Tiada emel". Rekod lama yang belum lengkap ditanda **Belum lengkap** tetapi tidak disekat.

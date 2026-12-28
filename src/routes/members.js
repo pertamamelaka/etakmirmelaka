@@ -3,7 +3,7 @@ import { json, readJson, bad, notFound, forbidden, HttpError } from '../lib/http
 import { requireAuth } from '../lib/session.js';
 import { auditStmt } from '../lib/audit.js';
 import {
-  normalizeIc, isValidIc, maskIc, nowIso, isDate, noFormula, normPhone, normEmail,
+  normalizeIc, isValidIc, maskIc, nowIso, isDate, noFormula, normPhone, normEmail, normAlamat,
   URUS, IC_PENUH, HUBUNGAN, placeholders,
   pageNum,
 } from '../lib/util.js';
@@ -30,6 +30,8 @@ export function memberView(m, s) {
   if (HUBUNGAN.includes(s.role) || self) {
     Object.assign(v, { no_telefon: m.no_telefon, email: m.email, waris_nama: m.waris_nama, waris_telefon: m.waris_telefon });
   }
+  // Alamat rumah: Admin, Setiausaha dan ahli sendiri sahaja (notis privasi).
+  if (EDIT_ROLES.includes(s.role) || self) Object.assign(v, { alamat: m.alamat, belum_lengkap: !m.no_telefon || !m.alamat });
   if (HUBUNGAN.includes(s.role)) v.catatan = m.catatan;
   return v;
 }
@@ -89,6 +91,13 @@ async function validateFull(env, b, existing) {
   d.daerah_id = Number(b.daerah_id);
   const tel = normPhone(b.no_telefon); if (tel.error) errors.no_telefon = tel.error; d.no_telefon = tel.value;
   const em = normEmail(b.email); if (em.error) errors.email = em.error; d.email = em.value;
+  const al = normAlamat(b.alamat); if (al.error && b.alamat !== (existing && existing.alamat)) errors.alamat = al.error; d.alamat = al.error ? existing?.alamat ?? null : al.value;
+  // Guru baharu wajib lengkap. Rekod lama yang belum lengkap tidak disekat, hanya ditanda.
+  if (!existing) {
+    if (!d.no_telefon && !errors.no_telefon) errors.no_telefon = 'No. telefon wajib untuk guru baharu.';
+    if (!d.alamat && !errors.alamat) errors.alamat = 'Alamat rumah wajib untuk guru baharu.';
+    if (!d.email && !errors.email && b.tiada_emel !== true) errors.email = 'Isi emel, atau tandakan "Tiada emel".';
+  }
   const wt = normPhone(b.waris_telefon); if (wt.error) errors.waris_telefon = wt.error; d.waris_telefon = wt.value;
   for (const [k, max] of [['sekolah', 150], ['jawatan', 100], ['waris_nama', 150], ['catatan', 1000]]) {
     const v = noFormula(b[k]);
@@ -119,10 +128,10 @@ export async function createMember(request, env) {
   await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO members (id, ic_no, nama, daerah_id, no_telefon, email, sekolah, jawatan, tarikh_lantik, tarikh_mula_yuran,
-        status, tarikh_status, waris_nama, waris_telefon, catatan, created_by, created_at, updated_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+        status, tarikh_status, waris_nama, waris_telefon, catatan, created_by, created_at, updated_at, alamat)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     ).bind(id, d.ic_no, d.nama, d.daerah_id, d.no_telefon, d.email, d.sekolah, d.jawatan, d.tarikh_lantik, d.tarikh_mula_yuran,
-      d.status, d.tarikh_status, d.waris_nama, d.waris_telefon, d.catatan, s.user_id, now, now),
+      d.status, d.tarikh_status, d.waris_nama, d.waris_telefon, d.catatan, s.user_id, now, now, d.alamat),
     auditStmt(env, { user_id: s.user_id, tindakan: 'TAMBAH_GURU', entiti: 'members', entiti_id: id, ringkasan: `${d.nama} (${maskIc(d.ic_no)})`, ip: s.ip }),
   ]);
   await syncDuesWithMember(env, { id });
@@ -155,16 +164,17 @@ export async function updateMember(request, env, id) {
     return json({ ok: true, berubah: changed });
   }
 
-  // Guru: hanya telefon dan email sendiri (BSD s.4). Gambar melalui /api/files.
+  // Guru: hanya telefon, email dan alamat sendiri (BSD s.4). Gambar melalui /api/files.
   if (s.member_id !== id) throw forbidden();
   const errors = {};
   const tel = normPhone(b.no_telefon); if (tel.error) errors.no_telefon = tel.error;
   const em = normEmail(b.email); if (em.error) errors.email = em.error;
+  const al = b.alamat === undefined ? { value: m.alamat } : normAlamat(b.alamat); if (al.error) errors.alamat = al.error;
   if (Object.keys(errors).length) throw new HttpError(400, 'VALIDASI', 'Sila betulkan ralat pada borang.', { ralat: errors });
   await env.DB.batch([
-    env.DB.prepare('UPDATE members SET no_telefon = ?, email = ?, updated_at = ? WHERE id = ?').bind(tel.value, em.value, now, id),
+    env.DB.prepare('UPDATE members SET no_telefon = ?, email = ?, alamat = ?, updated_at = ? WHERE id = ?').bind(tel.value, em.value, al.value, now, id),
     ...((em.value ?? null) !== (m.email ?? null) ? [env.DB.prepare("UPDATE activation_codes SET used_at = ? WHERE member_id = ? AND used_at IS NULL AND created_by LIKE 'emel:%'").bind(now, id)] : []),
-    auditStmt(env, { user_id: s.user_id, tindakan: 'UBAH_PROFIL_SENDIRI', entiti: 'members', entiti_id: id, ringkasan: 'telefon/email', ip: s.ip }),
+    auditStmt(env, { user_id: s.user_id, tindakan: 'UBAH_PROFIL_SENDIRI', entiti: 'members', entiti_id: id, ringkasan: 'telefon/email/alamat', ip: s.ip }),
   ]);
   return json({ ok: true });
 }
@@ -180,7 +190,7 @@ async function daerahMap(env) {
 
 /**
  * POST /api/members/import
- * { rows: [{ baris, nama, ic, daerah, emel?, telefon?, status?, tahun_mula?, tahun_tamat? }], dry_run, batch_id?, nama_fail, selesai }
+ * { rows: [{ baris, nama, ic, daerah, emel?, telefon?, alamat?, status?, tahun_mula?, tahun_tamat? }], dry_run, batch_id?, nama_fail, selesai }
  * Maks 100 baris setiap permintaan (had D1). dry_run = semakan sahaja (pratonton).
  */
 export async function importMembers(request, env) {
@@ -207,6 +217,7 @@ export async function importMembers(request, env) {
     if (/^1\d{8,9}$/.test(telRaw)) telRaw = '0' + telRaw; // Excel membuang sifar di hadapan
     const tel = normPhone(telRaw);
     if (tel.error) ralat.push('No. telefon tidak sah');
+    const al = normAlamat(r.alamat); if (al.error) ralat.push('Alamat tidak lengkap (perlu poskod)');
     const st = noFormula(r.status) || 'Aktif';
     const status = STATUS.find((x) => x.toLowerCase() === st.toLowerCase());
     if (!status) ralat.push(`Status mesti ${STATUS.join(', ')}`);
@@ -215,7 +226,7 @@ export async function importMembers(request, env) {
     if (status && status !== 'Aktif' && !tamat) ralat.push(`Tahun Tamat wajib bagi status ${status}`);
     if (status === 'Aktif' && tamat) ralat.push('Tahun Tamat hanya untuk ahli yang tidak aktif');
     if (mula && tamat && tamat < mula) ralat.push('Tahun Tamat sebelum Tahun Mula');
-    return { baris, nama, ic, daerah_id, email: em.value || null, tel: tel.value || null, status, mula: `${Math.max(mula || 2020, 2020)}-01-01`, tamat: tamat ? `${tamat}-12-31` : null, ralat };
+    return { baris, nama, ic, daerah_id, email: em.value || null, tel: tel.value || null, alamat: al.value || null, status, mula: `${Math.max(mula || 2020, 2020)}-01-01`, tamat: tamat ? `${tamat}-12-31` : null, ralat };
   });
   // Pendua dalam kelompok ini
   const seen = new Map();
@@ -248,8 +259,8 @@ export async function importMembers(request, env) {
   }
   for (const c of valid) {
     stmts.push(env.DB.prepare(
-      'INSERT OR IGNORE INTO members (id, ic_no, nama, daerah_id, email, no_telefon, status, tarikh_mula_yuran, tarikh_status, created_by, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
-    ).bind(crypto.randomUUID(), c.ic, c.nama, c.daerah_id, c.email, c.tel, c.status, c.mula, c.tamat, s.user_id, now, now));
+      'INSERT OR IGNORE INTO members (id, ic_no, nama, daerah_id, email, no_telefon, status, tarikh_mula_yuran, tarikh_status, created_by, created_at, updated_at, alamat) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+    ).bind(crypto.randomUUID(), c.ic, c.nama, c.daerah_id, c.email, c.tel, c.status, c.mula, c.tamat, s.user_id, now, now, c.alamat));
   }
   stmts.push(env.DB.prepare(
     `UPDATE import_batches SET bil_baris = bil_baris + ?, bil_berjaya = bil_berjaya + ?, bil_ralat = bil_ralat + ?,

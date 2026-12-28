@@ -1,6 +1,6 @@
 # Status Pelaksanaan (ikut 06-IPD.md)
 
-Tarikh: 22/12/2026 · Semua fasa 0 hingga 10.2 siap dan diuji secara tempatan. Tambahan: laman web ahli (pengumuman dan artikel).
+Tarikh: 28/12/2026 · Semua fasa 0 hingga 10.2 siap dan diuji secara tempatan. Tambahan: laman web ahli (pengumuman dan artikel).
 
 Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential sebenar atau keputusan persatuan
 
@@ -27,8 +27,9 @@ Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential se
 | Alat penukar PDF yuran lama | 11 | ✅ |
 | Bayaran sebahagian, rekod kutipan, kunci kadar | 41 | ✅ |
 | Perbelanjaan dan kewangan ahli | 21 | ✅ |
-| Migrasi pangkalan data lama | 7 | ✅ |
-| **Jumlah** | **587** | ✅ |
+| Migrasi pangkalan data lama | 8 | ✅ |
+| Borang maklumat ahli | 29 | ✅ |
+| **Jumlah** | **617** | ✅ |
 
 Ujian pelayar (Playwright, desktop + Pixel 7): aliran guru bayar slip > bendahari lulus > resit PDF; bayaran online mock > kembali > berjaya; tuntutan guru hantar > SU semak; eksport Excel/PDF; semak resit awam; tiada ralat konsol, tiada skrol mendatar.
 
@@ -44,7 +45,17 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 - **Ahli berhenti/meninggal**: tunggakan sehingga tarikh status kekal, tiada hapus kira.
 - **Perbelanjaan**: Bendahari merekod, resit ke Drive (folder `belanja`), batal dengan sebab; rekod kekal.
 - **Kewangan Persatuan**: semua ahli nampak carta agregat yang diterbitkan Bendahari. Tiada nama atau perihal belanja. Tuntutan kurang daripada 3 digabung ke Lain-lain; peratus status disembunyikan jika kurang daripada 10 ahli. "Beza" bukan baki bank. Carta gabungan (pilih mana-mana tahun) dikira ikut **tahun yuran**, jadi rekod lama tanpa tarikh bayar termasuk; laporan setahun kekal ikut tarikh bayar.
-- Jadual baharu: `payment_methods`, `expense_categories`, `expenses`, `finance_reports` (28 jadual).
+- Jadual baharu: `payment_methods`, `expense_categories`, `expenses`, `finance_reports` (28 jadual ketika itu).
+
+## Borang maklumat ahli (tambahan, 28/12/2026)
+
+- Borang awam `#/kemas-kini/<kod>`: ahli mengisi IC, nama, telefon, emel, alamat. Respons sama sama ada IC wujud atau tidak; tiada data sedia ada dipapar; tiada rekod berubah sebelum diluluskan.
+- **Borang Maklumat Ahli** (Admin, SU): buka/tutup, tarikh tutup, tukar pautan, semak (padanan nama, IC tiada rekod, pendua, sudah ada akaun), lulus pukal, tolak, kemajuan dan CSV. Kelulusan menghantar jemputan emel sedia ada; SU tidak mendapat akses endpoint `/api/admin/*`.
+- Emel ahli yang sudah ada akaun tidak boleh ditukar melalui borang (elak ambil alih akaun).
+- Emel, telefon dan alamat dalam borang dibuang selepas diproses.
+- Had: 5 borang menunggu setiap IC, 300 penghantaran setiap IP dalam 5 minit (WiFi dikongsi), 2,000 menunggu keseluruhan.
+- **Risiko baki:** orang yang tahu IC dan nama penuh ahli boleh menghantar borang dengan emel sendiri. Jika rekod ahli tiada telefon atau emel untuk dibandingkan, sistem tidak dapat mengesannya. Kawalan: kod dalam pautan, kelulusan manusia, amaran apabila ahli sebenar turut mengisi.
+- Notis privasi versi 1.1 (alamat rumah). Selepas deploy, Admin tukar **Tetapan > Versi notis privasi** kepada 1.1 supaya pemegang akaun bersetuju semula. Migrasi 003, 29 jadual.
 
 ## Laman web ahli (tambahan, 17/12/2026)
 
@@ -102,7 +113,7 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
     - **Tiada perubahan skema**: token disimpan dalam jadual `activation_codes` sedia ada dengan `created_by` = `emel:jemputan` / `emel:reset`.
     - Pendaftaran sendiri hanya ke emel yang **sudah ada dalam rekod** (diisi admin/SU atau import). Guru tidak boleh mendaftar dengan emel sendiri hanya dengan IC kerana IC bukan rahsia.
     - "Lupa kata laluan": respons sama tepat sama ada IC wujud atau tidak (kerja emel dibuat selepas respons), had 5 permintaan/IC dan 15/IP dalam tetingkap sama, serta maksimum 3 emel reset sejam untuk satu guru (anti bom emel). Selepas reset semua sesi lama ditamatkan. Tukar emel dalam rekod membatalkan pautan yang belum digunakan.
-    - Jemputan pukal diproses 20 guru setiap panggilan (had subrequest Worker pelan percuma); skrin Urus Pengguna mengulang automatik.
+    - Jemputan pukal diproses 5 guru setiap panggilan (had 50 query D1 pelan percuma); skrin Urus Pengguna mengulang automatik.
     - Penyedia: **Gmail API** (lalai; admin sambung akaun Google di Tetapan > Emel, scope `gmail.send`, tiada secret baharu) atau Resend/Brevo (secrets `EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`). **Belum diuji dengan akaun sebenar**; hanya mock.
     - **Risiko baki:** guru boleh menukar emel sendiri dalam profil (tanpa pengesahan emel baharu). Jika akaun guru dirampas semasa log masuk, penyerang boleh menukar emel ke miliknya. Penambahbaikan seterusnya: sahkan emel baharu melalui pautan sebelum ia dipakai untuk reset.
 

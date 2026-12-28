@@ -78,7 +78,7 @@ let m = (await box())[0]; assert.ok(m); assert.equal(m.akaun, 'persatuan.emel@gm
 assert.equal(headerOf(m.raw, 'To'), 'penerima@contoh.my'); assert.match(headerOf(m.raw, 'From'), /<persatuan\.emel@gmail\.com>$/); assert.equal(bahagian(m.raw).length, 2); ok('emel ujian sampai ke Gmail API: To, From (akaun disambung), teks + HTML');
 const beba = sql("SELECT m.id, m.ic_no, m.nama FROM members m WHERE m.id NOT IN (SELECT member_id FROM users WHERE member_id IS NOT NULL) ORDER BY m.id LIMIT 2");
 const icC = '97' + String(Date.now()).slice(-10);
-r = await S.admin.post('/api/members', { nama: 'GMAIL GAGAL UJIAN', ic_no: icC, daerah_id: 1, email: 'gm.c@contoh.my', tarikh_mula_yuran: '2026-01-01' }); assert.equal(r.status, 201);
+r = await S.admin.post('/api/members', { nama: 'GMAIL GAGAL UJIAN', ic_no: icC, daerah_id: 1, email: 'gm.c@contoh.my', no_telefon: '0120000002', alamat: 'No 1, Jalan Ujian, 75450 Ayer Keroh, Melaka', tarikh_mula_yuran: '2026-01-01' }); assert.equal(r.status, 201);
 beba.push({ id: r.data.id });
 const [A, B] = beba;
 sql(`UPDATE members SET email='gm.a@contoh.my' WHERE id='${A.id}'; UPDATE members SET email='gm.b@contoh.my' WHERE id='${B.id}'`);

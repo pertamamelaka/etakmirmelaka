@@ -13,7 +13,7 @@ import { validatePassword } from './auth.js';
 
 const TEMPOH = { jemputan: { min: 7 * 24 * 60, teks: '7 hari' }, reset: { min: 30, teks: '30 minit' } };
 const MAX_RESET_SEJAM = 3;
-const MAX_JEMPUT_SEKALI = 20; // had subrequest Worker
+const MAX_JEMPUT_SEKALI = 5; // had 50 query D1 setiap panggilan (pelan percuma); 7 query seorang
 const LUPA_MESEJ = 'Jika No. IC itu berdaftar dan ada emel dalam rekod, pautan tetapan kata laluan telah dihantar. Semak peti masuk dan folder spam. Pautan sah 30 minit.';
 
 async function namaPersatuan(env) {
@@ -21,7 +21,7 @@ async function namaPersatuan(env) {
 }
 
 /** Cipta token baharu (membatalkan token emel lama yang belum digunakan) dan hantar emel. Pulangkan 'dihantar' | 'gagal'. */
-async function issueAndSend(env, origin, member, jenis, by, ip) {
+export async function issueAndSend(env, origin, member, jenis, by, ip) {
   const now = nowIso();
   const token = randomToken();
   const id = crypto.randomUUID();
@@ -134,7 +134,7 @@ export async function tetapSemula(request, env) {
 }
 
 // ---------- Jemputan oleh admin ----------
-/** Body: { member_ids: [...] } atau { belum_dijemput: true, kursor?: id }. Maks 20 setiap panggilan. */
+/** Body: { member_ids: [...] } atau { belum_dijemput: true, kursor?: id }. Maks 5 setiap panggilan. */
 export async function hantarJemputan(request, env) {
   const s = await requireAuth(request, env, ['admin']);
   if (!(await emailReady(env))) throw new HttpError(503, 'EMEL_TIADA', 'Penghantaran emel belum dikonfigurasi (lihat Tetapan > Emel).');

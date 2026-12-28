@@ -12,6 +12,7 @@ export const MENU = [
   { key: 'laman', label: 'Laman Utama', icon: 'globe', roles: ALL, fasa: 10 },
   { key: 'guru', label: 'Senarai Guru', icon: 'users', roles: URUS, group: 'Keahlian', fasa: 2 },
   { key: 'profil', label: 'Profil Saya', icon: 'user', roles: ALL, needMember: true, group: 'Keahlian', fasa: 2 },
+  { key: 'borang-ahli', label: 'Borang Maklumat Ahli', icon: 'clipboard', roles: ['admin', 'su'], group: 'Keahlian', fasa: 10 },
   { key: 'import-guru', label: 'Import Guru', icon: 'upload', roles: ['admin', 'su'], group: 'Keahlian', fasa: 2 },
   { key: 'yuran-saya', label: 'Yuran Saya', icon: 'wallet', roles: ALL, needMember: true, group: 'Kewangan', fasa: 3 },
   { key: 'jadual-yuran', label: 'Jadual Yuran', icon: 'grid', roles: URUS, group: 'Kewangan', fasa: 3 },

@@ -10,6 +10,7 @@ import { setupAdmin, usersExist } from './routes/setup.js';
 import { config, login, loginGoogle, activate, logout, me, consent } from './routes/auth.js';
 import { changePassword, linkGoogle, unlinkGoogle, logoutAll } from './routes/account.js';
 import { listUsers, listOtherUsers, generateCodes, setRole, setActive } from './routes/admin-users.js';
+import { semakBorang, hantarBorang, senaraiBorang, tetapkanBorang, lulusBorang, tolakBorang } from './routes/borang-ahli.js';
 import { listDaerah } from './routes/misc.js';
 import { listReports, runReport, auditLog, dashboard, runScheduled } from './routes/reports.js';
 import { listRates, putRate, generateYear, duesMatrix, myDues, memberDuesApi, exemptDues, quoteApi } from './routes/fees.js';
@@ -160,6 +161,13 @@ const routes = [
   ['GET', /^\/api\/public\/pos$/, publicList],
   ['GET', /^\/api\/public\/pos\/([a-z0-9-]{1,100})$/, (r, e, m) => publicGet(r, e, m[1])],
   ['GET', new RegExp(`^/api/public/fail/${UUID}$`), (r, e, m) => publicFile(r, e, m[1])],
+  // Borang kemas kini maklumat ahli (awam dengan kod pautan; kelulusan Admin/SU)
+  ['POST', /^\/api\/public\/borang-ahli\/semak$/, semakBorang],
+  ['POST', /^\/api\/public\/borang-ahli$/, hantarBorang],
+  ['GET', /^\/api\/borang-ahli$/, senaraiBorang],
+  ['PUT', /^\/api\/borang-ahli\/tetapan$/, tetapkanBorang],
+  ['POST', /^\/api\/borang-ahli\/lulus$/, lulusBorang],
+  ['POST', new RegExp(`^/api/borang-ahli/${UUID}/tolak$`), (r, e, m) => tolakBorang(r, e, m[1])],
   ['GET', /^\/api\/ahli\/laman$/, ahliHome],
   ['GET', /^\/api\/ahli\/pos$/, ahliList],
   ['GET', /^\/api\/ahli\/pos\/([a-z0-9-]{1,100})$/, (r, e, m) => ahliGet(r, e, m[1])],

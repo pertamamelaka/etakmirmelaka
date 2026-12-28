@@ -44,7 +44,7 @@ r = await S.bendahari.get('/api/dashboard'); assert.ok(card(r.data, 'menunggu_ke
 r = await S.su.get('/api/dashboard'); assert.ok(card(r.data, 'aduan_baharu') && !card(r.data, 'kutipan_tahun')); ok('SU: aduan baharu; tiada kutipan');
 sql("INSERT INTO settings (kunci, nilai) VALUES ('bayarcash_token_tamat', date('now','+10 days')) ON CONFLICT(kunci) DO UPDATE SET nilai = excluded.nilai");
 r = await S.admin.get('/api/dashboard'); assert.ok(r.data.amaran.some((a) => /Token Bayarcash akan tamat/.test(a.mesej))); ok('amaran token Bayarcash hampir tamat');
-r = await S.guru.get('/api/dashboard'); assert.equal(r.data.amaran.length, 0); ok('guru tiada amaran sistem');
+r = await S.guru.get('/api/dashboard'); assert.ok(r.data.amaran.every((a) => a.pautan === 'profil')); ok('guru tiada amaran sistem (hanya peringatan profil sendiri)');
 
 console.log('Fasa 8: Audit log (8.4)');
 r = await S.su.get('/api/audit'); assert.equal(r.status, 403); r = await S.ydp.get('/api/audit'); assert.equal(r.status, 200); assert.ok(r.data.items.length > 0 && r.data.jenis_tindakan.includes('LOGIN_BERJAYA')); ok('audit: YDP/Admin sahaja');
