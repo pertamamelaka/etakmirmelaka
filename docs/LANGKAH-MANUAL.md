@@ -14,7 +14,7 @@ Jika tiada tab itu, berhenti dan tanya dahulu sebelum teruskan.
 
 1. D1 > `etakmir` > tab **Console**.
 2. Buka `db/migrasi/001-bayaran-separa.sql`, salin semua, tampal, **Execute**. Sekali sahaja.
-3. Semak tab **Tables**: 29 jadual. Data lama tidak dipadam.
+3. Semak tab **Tables**: 31 jadual. Data lama tidak dipadam.
 4. Jika keluar "duplicate column name", migrasi sudah pernah dijalankan. Jangan ulang. Semak `skema` di langkah 3.5.
 
 ## 3. Sambung Worker kepada repo baharu
@@ -23,7 +23,7 @@ Jika tiada tab itu, berhenti dan tanya dahulu sebelum teruskan.
 2. **Disconnect** repo lama. Demo (`etakmir-demo`) jangan disentuh.
 3. **Connect** > GitHub > akaun `pertamamelaka` > repo `etakmirmelaka`, branch `main`. Jika repo tidak muncul, beri kebenaran aplikasi GitHub Cloudflare kepada akaun itu.
 4. Build command: kosong. Deploy command: `npx wrangler deploy`. Mulakan deploy jika tidak berjalan sendiri. Secrets kekal kerana Worker sama.
-5. Buka `/api/health` pada alamat sistem. Mesti ada `"skema":"ok"` dan `"jadual":29`. Jika `perlu_migrasi`, ulang langkah 2.
+5. Buka `/api/health` pada alamat sistem. Mesti ada `"skema":"ok"` dan `"jadual":31`. Jika `perlu_migrasi`, ulang langkah 2.
 
 Jika mahu guna akaun Cloudflare lain, langkah ini tidak cukup: perlu D1, `database_id`, secrets dan redirect URI Google yang baharu. Rujuk `docs/DEPLOY.md`.
 

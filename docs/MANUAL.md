@@ -149,7 +149,17 @@ Sesiapa (cth pihak sekolah) boleh semak kesahihan resit di `/#/semak-resit` deng
 5. Yang bertanda merah perlu dibuka satu demi satu. Hubungi ahli dahulu sebelum meluluskan. Untuk "IC tiada dalam Senarai Guru", tekan **Tambah ke Senarai Guru**; borang dipadankan sendiri selepas itu.
 6. Ahli tanpa emel: Admin jana kod di **Urus Pengguna** dan hantar melalui WhatsApp.
 7. Bahagian **Kemajuan** menunjukkan siapa belum isi; muat turun CSV untuk susulan.
-8. Selesai: **Tutup borang**. Jika pautan tersebar ke luar, tekan **Tukar pautan**.
+8. Selesai: **Tutup borang**. Jika pautan tersebar ke luar, tekan **Tukar pautan** (nama sendiri atau kod rawak).
 
 Ahli yang sudah ada akaun tidak boleh menukar emel melalui borang ini; mereka menukarnya sendiri di **Profil Saya**.
 Guru baharu (**Tambah Guru**): telefon dan alamat wajib, emel wajib kecuali ditanda "Tiada emel". Rekod lama yang belum lengkap ditanda **Belum lengkap** tetapi tidak disekat.
+
+## 9. Buku Bank dan Penyata Kewangan (Bendahari)
+
+1. **Buku Bank > Import fail Excel**: pilih fail penyata bulanan. Semak amaran dan kategori, kemudian **Simpan semua**. Fail yang sama boleh diimport semula; rekod yang sudah ada dilangkau.
+2. Selepas itu rekod setiap yuran atau dividen yang masuk melalui **+ Rekod terimaan**, dan setiap belanja di **Perbelanjaan** (pilih *Dibayar dari*: Bank atau Tunai di tangan).
+3. Petty cash: **+ Rekod terimaan > Pindahan**. Jangan rekod sebagai belanja.
+4. **Penyata Kewangan > Draf semasa**: semak angka, muat turun PDF atau Excel, isi nama penandatangan, pilih bulan, kemudian **Terbitkan kepada ahli**.
+5. Selepas membetulkan rekod, terbitkan semula. Ahli terus nampak salinan lama sehingga anda berbuat demikian.
+
+Ruangan **perkara** dan **perihal** dipapar kepada ahli. Jangan tulis nama orang di situ.

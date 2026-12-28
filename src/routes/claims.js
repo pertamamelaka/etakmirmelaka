@@ -263,8 +263,9 @@ export async function actOnClaim(request, env, id) {
     const ruj = noFormula(b.bayar_rujukan).slice(0, 100);
     if (!isDate(tarikh) || tarikh > myToday()) throw bad('Tarikh bayaran tidak sah.');
     if (ruj.length < 3) throw bad('Rujukan bayaran wajib (cth no. transaksi bank).');
-    sets.push('bayar_tarikh = ?', 'bayar_rujukan = ?'); vals.push(tarikh, ruj);
-    ringkas = ` ${tarikh} ${ruj}`;
+    const akaun = b.bayar_akaun === 'Tunai' ? 'Tunai' : 'Bank';
+    sets.push('bayar_tarikh = ?', 'bayar_rujukan = ?', 'bayar_akaun = ?'); vals.push(tarikh, ruj, akaun);
+    ringkas = ` ${tarikh} ${ruj} (${akaun})`;
   }
   const statusAsal = c.status;
   try {

@@ -20,6 +20,8 @@ export const MENU = [
   { key: 'rekod-kutipan', label: 'Rekod Kutipan', icon: 'clipboard', roles: ['bendahari'], group: 'Kewangan', fasa: 4 },
   { key: 'bayaran', label: 'Bayaran & Resit', icon: 'receipt', roles: ALL, group: 'Kewangan', fasa: 4 },
   { key: 'belanja', label: 'Perbelanjaan', icon: 'list', roles: URUS, group: 'Kewangan', fasa: 8 },
+  { key: 'buku', label: 'Buku Bank', icon: 'wallet', roles: URUS, group: 'Kewangan', fasa: 8 },
+  { key: 'penyata', label: 'Penyata Kewangan', icon: 'receipt', roles: ALL, group: 'Kewangan', fasa: 8 },
   { key: 'kewangan', label: 'Kewangan Persatuan', icon: 'chart', roles: ALL, group: 'Kewangan', fasa: 8 },
   { key: 'kadar-yuran', label: 'Kadar Yuran', icon: 'percent', roles: ['admin', 'bendahari'], group: 'Kewangan', fasa: 3 },
   { key: 'import-bayaran', label: 'Import Bayaran Lama', icon: 'upload', roles: ['admin'], group: 'Kewangan', fasa: 3 },

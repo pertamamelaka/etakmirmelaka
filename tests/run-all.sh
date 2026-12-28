@@ -33,7 +33,7 @@ FAIL=0
 kumpulan a 0 mock fasa2 fasa3 fasa4 fasa5 fasa6 fasa7 fasa8 fasa9 pentest & PIDS+=($!)
 kumpulan b 10 mock fasa2 fasa3 fasa4 laman drive emel borang & PIDS+=($!)
 kumpulan d 30 mock google alat fasa0 fasa1 & PIDS+=($!)
-kumpulan c 20 "" gmail separa kewangan migrasi & PIDS+=($!)
+kumpulan c 20 "" gmail separa kewangan penyata migrasi & PIDS+=($!)
 for p in "${PIDS[@]}"; do wait "$p" || FAIL=1; done
 for f in public/js/*.js public/js/views/*.js src/*.js src/lib/*.js src/routes/*.js alat/*/sumber/*.js; do node --check "$f" 2>/dev/null || { echo "SINTAKS $f"; FAIL=1; }; done
 [ $FAIL -eq 0 ] && echo "SEMUA LULUS" || echo "ADA KEGAGALAN (log: $LOG)"

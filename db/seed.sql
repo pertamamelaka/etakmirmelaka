@@ -17,4 +17,4 @@ INSERT OR IGNORE INTO settings (kunci, nilai) VALUES
 
 INSERT OR IGNORE INTO payment_methods (nama) VALUES ('Tunai'), ('Pindahan bank'), ('Potongan elaun');
 INSERT OR IGNORE INTO expense_categories (nama) VALUES
- ('Program & aktiviti'), ('Pentadbiran'), ('Mesyuarat'), ('Sumbangan'), ('Lain-lain');
+ ('Program & aktiviti'), ('Pentadbiran'), ('Mesyuarat'), ('Sumbangan'), ('Lain-lain'), ('Elaun jawatankuasa'), ('Caj bank');

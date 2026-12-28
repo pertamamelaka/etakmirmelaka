@@ -27,9 +27,10 @@ Petunjuk: ✅ siap dan diuji tempatan · ⏳ kod siap, perlu akaun/credential se
 | Alat penukar PDF yuran lama | 11 | ✅ |
 | Bayaran sebahagian, rekod kutipan, kunci kadar | 41 | ✅ |
 | Perbelanjaan dan kewangan ahli | 21 | ✅ |
-| Migrasi pangkalan data lama | 8 | ✅ |
-| Borang maklumat ahli | 29 | ✅ |
-| **Jumlah** | **617** | ✅ |
+| Migrasi pangkalan data lama | 9 | ✅ |
+| Borang maklumat ahli | 31 | ✅ |
+| Buku Bank dan penyata kewangan | 18 | ✅ |
+| **Jumlah** | **638** | ✅ |
 
 Ujian pelayar (Playwright, desktop + Pixel 7): aliran guru bayar slip > bendahari lulus > resit PDF; bayaran online mock > kembali > berjaya; tuntutan guru hantar > SU semak; eksport Excel/PDF; semak resit awam; tiada ralat konsol, tiada skrol mendatar.
 
@@ -47,13 +48,23 @@ Prestasi tempatan: jana jadual 2020-2027 untuk 312 guru (29,880 baris) 4.3 s; ma
 - **Kewangan Persatuan**: semua ahli nampak carta agregat yang diterbitkan Bendahari. Tiada nama atau perihal belanja. Tuntutan kurang daripada 3 digabung ke Lain-lain; peratus status disembunyikan jika kurang daripada 10 ahli. "Beza" bukan baki bank. Carta gabungan (pilih mana-mana tahun) dikira ikut **tahun yuran**, jadi rekod lama tanpa tarikh bayar termasuk; laporan setahun kekal ikut tarikh bayar.
 - Jadual baharu: `payment_methods`, `expense_categories`, `expenses`, `finance_reports` (28 jadual ketika itu).
 
+## Buku Bank dan penyata kewangan (tambahan, 28/12/2026)
+
+- **Buku Bank** (Bendahari tulis; Admin, YDP, SU baca): baki awal, yuran masuk, dividen, terimaan lain, pindahan bank dan tunai. Belanja diambil daripada Perbelanjaan dan tuntutan yang dibayar, masing-masing dengan akaun Bank atau Tunai.
+- **Petty cash ialah pindahan**, bukan belanja. Amaran jika tunai di tangan melebihi RM1,000 atau baki negatif.
+- **Import Excel** penyata bulanan Bendahari: dibaca dalam pelayar, dipratonton, rekod yang sudah ada (tarikh, jumlah, jenis sama) dilangkau. Nombor cek masuk ke ruangan rujukan.
+- **Penyata Kewangan**: ringkasan setahun dan bulanan, PDF dan Excel dengan tiga ruang tandatangan. Ahli hanya nampak salinan yang diterbitkan: tarikh, perkara, jumlah. Tuntutan ahli digabung sebulan sebagai "Kebajikan ahli dan bayaran lain".
+- Semakan yuran bank berbanding rekod bayaran ahli: Bendahari sahaja.
+- Migrasi 004, 31 jadual. Baki awal bermula 01/01/2026 (keputusan persatuan: papar 2026 sahaja).
+
 ## Borang maklumat ahli (tambahan, 28/12/2026)
 
 - Borang awam `#/kemas-kini/<kod>`: ahli mengisi IC, nama, telefon, emel, alamat. Respons sama sama ada IC wujud atau tidak; tiada data sedia ada dipapar; tiada rekod berubah sebelum diluluskan.
 - **Borang Maklumat Ahli** (Admin, SU): buka/tutup, tarikh tutup, tukar pautan, semak (padanan nama, IC tiada rekod, pendua, sudah ada akaun), lulus pukal, tolak, kemajuan dan CSV. Kelulusan menghantar jemputan emel sedia ada; SU tidak mendapat akses endpoint `/api/admin/*`.
+- Sebelum hantar, ahli mengesahkan IC, telefon dan emel dalam popup. Pautan boleh menggunakan nama sendiri (cth `gurutakmir`).
 - Emel ahli yang sudah ada akaun tidak boleh ditukar melalui borang (elak ambil alih akaun).
 - Emel, telefon dan alamat dalam borang dibuang selepas diproses.
-- Had: 5 borang menunggu setiap IC, 300 penghantaran setiap IP dalam 5 minit (WiFi dikongsi), 2,000 menunggu keseluruhan.
+- Had: 5 borang menunggu setiap IC, 300 penghantaran (600 permintaan) setiap IP dalam 5 minit (WiFi dikongsi), 2,000 menunggu keseluruhan.
 - **Risiko baki:** orang yang tahu IC dan nama penuh ahli boleh menghantar borang dengan emel sendiri. Jika rekod ahli tiada telefon atau emel untuk dibandingkan, sistem tidak dapat mengesannya. Kawalan: kod dalam pautan, kelulusan manusia, amaran apabila ahli sebenar turut mengisi.
 - Notis privasi versi 1.1 (alamat rumah). Selepas deploy, Admin tukar **Tetapan > Versi notis privasi** kepada 1.1 supaya pemegang akaun bersetuju semula. Migrasi 003, 29 jadual.
 

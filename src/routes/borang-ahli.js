@@ -25,7 +25,7 @@ async function tetapan(env) {
   return { suis, tamat, kod: t.borang_ahli_kod || '', versi: t.versi_notis_privasi || '1.0', buka: suis && (!tamat || tamat >= myToday()) };
 }
 
-const kodBetul = (t, kod) => !!t.kod && typeof kod === 'string' && kod.length <= 40 && safeEqual(kod, t.kod);
+const kodBetul = (t, kod) => !!t.kod && typeof kod === 'string' && kod.length <= 40 && safeEqual(kod.toLowerCase(), t.kod.toLowerCase());
 
 // ---------- Awam ----------
 export async function semakBorang(request, env) {
@@ -43,7 +43,7 @@ export async function hantarBorang(request, env) {
   await assertNotBlocked(env, [ipKey]);
   const b = await readJson(request, 8 * 1024);
   const t = await tetapan(env);
-  if (!kodBetul(t, b.kod) || !t.buka) { await recordFailure(env, ipKey, 300); throw new HttpError(403, 'BORANG_TUTUP', 'Borang ini telah ditutup. Sila hubungi persatuan.'); }
+  if (!kodBetul(t, b.kod) || !t.buka) { await recordFailure(env, ipKey, 600); throw new HttpError(403, 'BORANG_TUTUP', 'Borang ini telah ditutup. Sila hubungi persatuan.'); }
 
   const ralat = {};
   const ic = normalizeIc(b.ic); if (!isValidIc(ic)) ralat.ic = 'No. IC mesti 12 digit.';
@@ -57,7 +57,8 @@ export async function hantarBorang(request, env) {
   if (b.setuju !== true) ralat.setuju = 'Sila tandakan persetujuan.';
   if (Object.keys(ralat).length) throw new HttpError(400, 'VALIDASI', 'Sila betulkan ralat pada borang.', { ralat });
 
-  await recordFailure(env, ipKey, 300);
+  await recordFailure(env, ipKey, 600);
+  if (b.semak === true) return json({ ok: true, semak: true }); // borang sah; pelayar minta ahli sahkan sebelum hantar
   const n = await env.DB.prepare("SELECT COUNT(*) AS semua, COALESCE(SUM(ic_no = ?), 0) AS ic FROM borang_ahli WHERE status = 'Menunggu'").bind(ic).first();
   if (n.semua >= MAX_MENUNGGU) throw new HttpError(503, 'PENUH', 'Borang tidak dapat diterima buat masa ini. Sila hubungi persatuan.');
   if (n.ic >= MAX_SE_IC) throw new HttpError(409, 'TERLALU_BANYAK', 'Terlalu banyak borang dihantar untuk No. IC ini. Sila hubungi persatuan.');
@@ -129,7 +130,11 @@ export async function tetapkanBorang(request, env) {
   const tamat = b.tamat ? String(b.tamat) : '';
   if (tamat && (!isDate(tamat) || (b.buka && tamat < myToday()))) throw bad('Tarikh tutup tidak sah atau sudah lepas.');
   const t = await tetapan(env);
-  const kod = b.pautan_baharu === true || !t.kod ? randomCode(10) : t.kod;
+  let kod = b.pautan_baharu === true || !t.kod ? randomCode(10) : t.kod;
+  if (b.nama_pautan !== undefined) {
+    kod = String(b.nama_pautan).trim().toLowerCase();
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(kod) || kod.length < 6 || kod.length > 30) throw bad('Nama pautan: 6 hingga 30 aksara, huruf kecil, nombor dan sengkang sahaja.');
+  }
   const simpan = (k, v) => env.DB.prepare('INSERT INTO settings (kunci, nilai) VALUES (?, ?) ON CONFLICT(kunci) DO UPDATE SET nilai = excluded.nilai').bind(k, v);
   await env.DB.batch([simpan('borang_ahli_buka', b.buka ? '1' : '0'), simpan('borang_ahli_tamat', tamat), simpan('borang_ahli_kod', kod),
     auditStmt(env, { user_id: s.user_id, tindakan: 'TETAPAN_BORANG_AHLI', entiti: 'settings', ringkasan: `${b.buka ? 'buka' : 'tutup'}${tamat ? `, hingga ${tamat}` : ''}${kod !== t.kod ? ', pautan baharu' : ''}`, ip: s.ip })]);

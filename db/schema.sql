@@ -203,7 +203,8 @@ CREATE TABLE IF NOT EXISTS claims (
   bayar_tarikh TEXT,
   bayar_rujukan TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
-  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  bayar_akaun TEXT NOT NULL DEFAULT 'Bank' CHECK (bayar_akaun IN ('Bank','Tunai'))
 );
 CREATE INDEX IF NOT EXISTS idx_claims_member ON claims(member_id);
 CREATE INDEX IF NOT EXISTS idx_claims_status ON claims(status);
@@ -334,7 +335,8 @@ CREATE TABLE IF NOT EXISTS expenses (
   fail_nama TEXT,
   fail_mime TEXT,
   created_by TEXT NOT NULL REFERENCES users(id),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')),
+  akaun TEXT NOT NULL DEFAULT 'Bank' CHECK (akaun IN ('Bank','Tunai'))
 );
 CREATE INDEX IF NOT EXISTS idx_expenses_tarikh ON expenses(tarikh);
 
@@ -361,3 +363,27 @@ CREATE TABLE IF NOT EXISTS borang_ahli (
 );
 CREATE INDEX IF NOT EXISTS idx_borang_status ON borang_ahli(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_borang_ic ON borang_ahli(ic_no);
+
+-- Buku Bank (terimaan, pindahan) dan penyata kewangan yang diterbitkan kepada ahli. Belanja diambil daripada expenses dan claims.
+CREATE TABLE IF NOT EXISTS buku_akaun (
+  id TEXT PRIMARY KEY,
+  tarikh TEXT NOT NULL,
+  jenis TEXT NOT NULL CHECK (jenis IN ('Baki awal','Yuran','Dividen','Terimaan lain','Pindahan')),
+  akaun TEXT NOT NULL CHECK (akaun IN ('Bank','Tunai')),
+  perkara TEXT NOT NULL,
+  jumlah_sen INTEGER NOT NULL CHECK (jumlah_sen >= 0),
+  status TEXT NOT NULL DEFAULT 'Sah' CHECK (status IN ('Sah','Dibatalkan')),
+  sebab_batal TEXT,
+  dibatal_oleh TEXT,
+  dibatal_pada TEXT,
+  created_by TEXT NOT NULL REFERENCES users(id),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_buku_tarikh ON buku_akaun(tarikh);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_buku_baki_awal ON buku_akaun(akaun) WHERE jenis = 'Baki awal' AND status = 'Sah';
+CREATE TABLE IF NOT EXISTS penyata (
+  tahun INTEGER PRIMARY KEY CHECK (tahun BETWEEN 2020 AND 2100),
+  data_json TEXT NOT NULL,
+  diterbit_oleh TEXT NOT NULL REFERENCES users(id),
+  diterbit_pada TEXT NOT NULL
+);

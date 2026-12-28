@@ -42,7 +42,7 @@ export async function listBelanja(request, env) {
   const tahun = Number(p.get('tahun')) || myYear();
   const page = pageNum(p.get('page'), 1000);
   const [rows, sum] = await env.DB.batch([
-    env.DB.prepare(`SELECT e.id, e.no_belanja, e.tarikh, k.nama AS kategori, e.perihal, e.penerima, e.jumlah_sen, e.rujukan, e.status, e.sebab_batal, e.fail_nama, u.nama_paparan AS oleh
+    env.DB.prepare(`SELECT e.id, e.no_belanja, e.tarikh, k.nama AS kategori, e.perihal, e.penerima, e.jumlah_sen, e.rujukan, e.akaun, e.status, e.sebab_batal, e.fail_nama, u.nama_paparan AS oleh
       FROM expenses e JOIN expense_categories k ON k.id = e.kategori_id LEFT JOIN users u ON u.id = e.created_by
       WHERE substr(e.tarikh, 1, 4) = ? ORDER BY e.tarikh DESC, e.no_belanja DESC LIMIT 50 OFFSET ${(page - 1) * 50}`).bind(String(tahun)),
     env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN status = 'Sah' THEN jumlah_sen END), 0) AS jumlah_sen FROM expenses WHERE substr(tarikh, 1, 4) = ?").bind(String(tahun)),
@@ -62,6 +62,7 @@ export async function createBelanja(request, env) {
   if (!Number.isInteger(sen) || sen <= 0 || sen > 100000000) throw bad('Jumlah tidak sah.');
   const perihal = noFormula(b.perihal).slice(0, 200);
   if (perihal.length < 3) throw bad('Perihal wajib diisi.');
+  const akaun = b.akaun === 'Tunai' ? 'Tunai' : 'Bank';
   const ada = await env.DB.prepare('SELECT no_belanja FROM expenses WHERE id = ?').bind(id).first();
   if (ada) return json({ ok: true, id, no_belanja: ada.no_belanja, sudah: true });
   const kat = await env.DB.prepare('SELECT id, nama FROM expense_categories WHERE id = ? AND aktif = 1').bind(Number(b.kategori_id) || 0).first();
@@ -70,10 +71,10 @@ export async function createBelanja(request, env) {
   const no = await nextRef(env, 'belanja', 'BL', 6);
   try {
     await env.DB.batch([
-      env.DB.prepare(`INSERT INTO expenses (id, no_belanja, tarikh, kategori_id, perihal, penerima, jumlah_sen, rujukan, drive_file_id, fail_nama, fail_mime, created_by, created_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, no, tarikh, kat.id, perihal, noFormula(b.penerima).slice(0, 120) || null, sen, noFormula(b.rujukan).slice(0, 60) || null,
-        f ? f.drive_file_id : null, f ? f.nama_asal : null, f ? f.mime : null, s.user_id, nowIso()),
-      auditStmt(env, { user_id: s.user_id, tindakan: 'REKOD_BELANJA', entiti: 'expenses', entiti_id: id, ringkasan: `${no} ${kat.nama} ${rm(sen)}`, ip: s.ip }),
+      env.DB.prepare(`INSERT INTO expenses (id, no_belanja, tarikh, kategori_id, perihal, penerima, jumlah_sen, rujukan, drive_file_id, fail_nama, fail_mime, created_by, created_at, akaun)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id, no, tarikh, kat.id, perihal, noFormula(b.penerima).slice(0, 120) || null, sen, noFormula(b.rujukan).slice(0, 60) || null,
+        f ? f.drive_file_id : null, f ? f.nama_asal : null, f ? f.mime : null, s.user_id, nowIso(), akaun),
+      auditStmt(env, { user_id: s.user_id, tindakan: 'REKOD_BELANJA', entiti: 'expenses', entiti_id: id, ringkasan: `${no} ${kat.nama} ${rm(sen)} (${akaun})`, ip: s.ip }),
     ]);
   } catch (e) { if (f) await discardDrive(env, f); throw e; }
   return json({ ok: true, id, no_belanja: no }, 201);

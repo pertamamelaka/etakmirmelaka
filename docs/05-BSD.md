@@ -241,6 +241,7 @@ Peraturan: Manual bermula 'Menunggu Kelulusan'. Bayarcash/BCL bermula 'Menunggu 
 - `fee_dues.dibayar_sen`: jumlah sudah dibayar; status kekal `Belum Bayar` sehingga penuh. Baki = `jumlah_sen - dibayar_sen`.
 - `payment_items.jumlah_sen`: bahagian bayaran bagi setiap bulan. `payments.separa`, `payments.cara`.
 - `payment_methods`, `expense_categories`, `expenses`, `finance_reports`: lihat `db/schema.sql`.
+- Migrasi 004: `expenses.akaun`, `claims.bayar_akaun` ('Bank' lalai, 'Tunai'). `buku_akaun`: baki awal, terimaan dan pindahan (tulis: Bendahari; baca: pengurusan). `penyata`: salinan yang diterbitkan setiap tahun (baca: semua ahli).
 - Migrasi 003: `members.alamat` TEXT (dilihat Admin, SU dan ahli sendiri sahaja). `borang_ahli`: borang maklumat ahli (Menunggu, Diluluskan, Ditolak); emel, telefon dan alamat dikosongkan selepas diproses. Kunci `settings`: `borang_ahli_buka`, `borang_ahli_tamat`, `borang_ahli_kod`. Akses: hantar = awam dengan kod pautan; semak, lulus, tolak = Admin dan SU.
 - Migrasi 002: `posts.khalayak` TEXT ('awam' lalai, 'ahli'). Pos 'ahli' hanya dibaca dengan sesi yang sah.
 - Akses: `expenses` ditulis oleh Bendahari, dibaca pengurusan; `finance_reports` diterbitkan oleh Bendahari, dibaca semua ahli (agregat sahaja).

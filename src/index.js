@@ -11,6 +11,7 @@ import { config, login, loginGoogle, activate, logout, me, consent } from './rou
 import { changePassword, linkGoogle, unlinkGoogle, logoutAll } from './routes/account.js';
 import { listUsers, listOtherUsers, generateCodes, setRole, setActive } from './routes/admin-users.js';
 import { semakBorang, hantarBorang, senaraiBorang, tetapkanBorang, lulusBorang, tolakBorang } from './routes/borang-ahli.js';
+import { listBuku, createBuku, batalBuku, importBuku, listPenyata, drafPenyata, terbitPenyata, tarikPenyata } from './routes/penyata.js';
 import { listDaerah } from './routes/misc.js';
 import { listReports, runReport, auditLog, dashboard, runScheduled } from './routes/reports.js';
 import { listRates, putRate, generateYear, duesMatrix, myDues, memberDuesApi, exemptDues, quoteApi } from './routes/fees.js';
@@ -104,6 +105,14 @@ const routes = [
   ['POST', /^\/api\/belanja$/, createBelanja],
   ['POST', new RegExp(`^/api/belanja/${UUID}/batal$`), (r, e, m) => batalBelanja(r, e, m[1])],
   ['GET', new RegExp(`^/api/belanja/${UUID}/fail$`), (r, e, m) => failBelanja(r, e, m[1])],
+  ['GET', /^\/api\/buku$/, listBuku],
+  ['POST', /^\/api\/buku$/, createBuku],
+  ['POST', /^\/api\/buku\/import$/, importBuku],
+  ['POST', new RegExp(`^/api/buku/${UUID}/batal$`), (r, e, m) => batalBuku(r, e, m[1])],
+  ['GET', /^\/api\/penyata$/, listPenyata],
+  ['GET', /^\/api\/penyata\/(\d{4})\/draf$/, (r, e, m) => drafPenyata(r, e, m[1])],
+  ['POST', /^\/api\/penyata\/(\d{4})$/, (r, e, m) => terbitPenyata(r, e, m[1])],
+  ['DELETE', /^\/api\/penyata\/(\d{4})$/, (r, e, m) => tarikPenyata(r, e, m[1])],
   ['GET', /^\/api\/kewangan$/, listKewangan],
   ['GET', /^\/api\/kewangan\/draf$/, drafSemuaTahun],
   ['GET', /^\/api\/kewangan\/(\d{4})\/draf$/, (r, e, m) => drafKewangan(r, e, m[1])],

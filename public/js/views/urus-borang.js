@@ -1,5 +1,5 @@
 // Borang Maklumat Ahli (Admin/SU): buka/tutup pautan, semak dan luluskan, pantau siapa belum isi.
-import { h, mount, alertBox, busy, toast, modal, badge, fmtDate, downloadCsv } from '../ui.js';
+import { h, mount, alertBox, busy, toast, modal, badge, fmtDate, downloadCsv, field } from '../ui.js';
 import { api } from '../api.js';
 
 const SEKALI = 3; // sama dengan MAX_LULUS di server
@@ -30,8 +30,15 @@ export async function renderUrusBorang(main, ctx) {
         h('p', { class: 'caption' }, 'Kongsi dalam kumpulan rasmi persatuan sahaja.')] : h('p', {}, 'Ahli tidak boleh mengisi borang sekarang.'),
       h('div', { class: 'field mt' }, h('label', { for: 'tamat' }, 'Tarikh tutup (pilihan)'), tamat),
       h('div', { class: 'actions' }, t.buka ? [B('btn-secondary', 'Simpan tarikh', (b) => simpan(b, true)), B('btn-danger', 'Tutup borang', (b) => simpan(b, false)),
-        B('btn-ghost', 'Tukar pautan', (b) => { if (confirm('Tukar pautan? Pautan lama terus tidak boleh digunakan.')) simpan(b, true, { pautan_baharu: true }); })] : B('btn-primary', 'Buka borang', (b) => simpan(b, true))),
+        B('btn-ghost', 'Tukar pautan', () => tukarPautan())] : B('btn-primary', 'Buka borang', (b) => simpan(b, true))),
       d.emel_sedia ? null : h('div', { class: 'alert alert-warning mt' }, 'Penghantaran emel belum disambung (Tetapan > Emel). Ahli yang diluluskan perlu kod WhatsApp.'));
+  }
+
+  function tukarPautan() {
+    const al = alertBox(); const nama = field({ label: 'Nama pautan', name: 'nama-pautan', attrs: { maxlength: 30, placeholder: 'gurutakmir', autocapitalize: 'none', autocomplete: 'off' }, hint: '6 hingga 30 aksara: huruf, nombor atau sengkang.' });
+    const hantar = (c, b, body) => busy(b, async () => { al.show(''); try { await api('/borang-ahli/tetapan', { method: 'PUT', body: { buka: true, tamat: d.tetapan.tamat || null, ...body } }); c(); toast('Pautan ditukar.'); await muat(); } catch (e) { al.show(e.message); } });
+    modal({ title: 'Tukar pautan', body: h('div', {}, al, h('p', {}, 'Pautan lama terus tidak boleh digunakan. Kongsi semula pautan baharu kepada ahli.'), nama, h('p', { class: 'caption' }, 'Nama yang mudah diingat juga mudah diteka orang luar. Kelulusan anda tetap menjadi penapis. Pilih kod rawak jika menerima borang yang meragukan.')), actions: [
+      { label: 'Guna kod rawak', class: 'btn-secondary', onClick: (c, b) => hantar(c, b, { pautan_baharu: true }) }, { label: 'Guna nama ini', class: 'btn-primary', onClick: (c, b) => hantar(c, b, { nama_pautan: nama.input.value }) }] });
   }
 
   // ---- Semakan ----

@@ -3,6 +3,7 @@ import { h, mount, alertBox, busy, toast, badge, fmtDate, modal, field } from '.
 import { api } from '../api.js';
 import { fileToPayload } from '../files.js';
 import { rmText } from './kadar-yuran.js';
+import { pilihAkaun } from './buku.js';
 
 const hariIni = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 
@@ -22,7 +23,7 @@ export async function renderBelanja(main) {
       tbody.replaceChildren(...(d.items.length ? d.items.map((x) => h('tr', {},
         h('td', { 'data-label': 'Tarikh' }, fmtDate(x.tarikh), h('div', { class: 'caption' }, x.no_belanja)),
         h('td', { 'data-label': 'Perihal' }, x.perihal, x.penerima ? h('div', { class: 'caption' }, x.penerima) : null, x.sebab_batal ? h('div', { class: 'caption' }, `Dibatalkan: ${x.sebab_batal}`) : null),
-        h('td', { 'data-label': 'Kategori' }, x.kategori),
+        h('td', { 'data-label': 'Kategori' }, x.kategori, x.akaun === 'Tunai' ? h('div', { class: 'caption' }, 'Dari tunai di tangan') : null),
         h('td', { 'data-label': 'Jumlah', class: 'num' }, rmText(x.jumlah_sen)),
         h('td', { 'data-label': 'Status' }, x.status === 'Sah' ? badge('Sah', 'success') : badge('Dibatalkan', 'muted')),
         h('td', { 'data-label': 'Tindakan' }, x.fail_nama ? h('a', { class: 'btn btn-ghost btn-sm', href: `/api/belanja/${x.id}/fail`, target: '_blank', rel: 'noopener' }, 'Resit') : null,
@@ -43,19 +44,20 @@ async function borang(selesai) {
   const id = crypto.randomUUID(); const alert = alertBox();
   const tarikh = field({ label: 'Tarikh', name: 'tarikh', type: 'date', required: true, attrs: { max: hariIni(), value: hariIni() } });
   const kategori = h('select', { class: 'input', id: 'b-kat' }, h('option', { value: '' }, 'Pilih kategori'), kat.map((k) => h('option', { value: k.id }, k.nama)));
-  const perihal = field({ label: 'Perihal', name: 'perihal', required: true, attrs: { maxlength: 200 }, hint: 'Ahli tidak nampak perihal, hanya jumlah ikut kategori.' });
-  const penerima = field({ label: 'Dibayar kepada', name: 'penerima', attrs: { maxlength: 120 } });
+  const perihal = field({ label: 'Perihal', name: 'perihal', required: true, attrs: { maxlength: 200 }, hint: 'Ahli akan nampak perihal ini dalam Penyata Kewangan. Jangan tulis nama orang di sini.' });
+  const penerima = field({ label: 'Dibayar kepada', name: 'penerima', attrs: { maxlength: 120 }, hint: 'Tidak dipapar kepada ahli.' });
   const jumlah = field({ label: 'Jumlah (RM)', name: 'jumlah', required: true, attrs: { inputmode: 'decimal' } });
   const rujukan = field({ label: 'No. rujukan / resit', name: 'rujukan', attrs: { maxlength: 60 } });
   const fail = field({ label: 'Gambar atau PDF resit', name: 'fail', type: 'file', attrs: { accept: 'image/jpeg,image/png,application/pdf' }, hint: 'Pilihan, maks 2 MB. Disimpan dalam Google Drive persatuan.' });
-  modal({ title: 'Rekod belanja', body: h('div', {}, alert, tarikh, h('div', { class: 'field' }, h('label', { for: 'b-kat' }, 'Kategori *'), kategori), perihal, penerima, jumlah, rujukan, fail), actions: [
+  const akaun = pilihAkaun('b-akaun', 'Dibayar dari');
+  modal({ title: 'Rekod belanja', body: h('div', {}, alert, tarikh, h('div', { class: 'field' }, h('label', { for: 'b-kat' }, 'Kategori *'), kategori), perihal, penerima, jumlah, akaun, rujukan, fail), actions: [
     { label: 'Batal', onClick: (c) => c() },
     { label: 'Simpan', class: 'btn-primary', onClick: (c, b) => busy(b, async () => {
       alert.show(''); const v = jumlah.input.value.replace(/rm|[,\s]/gi, '');
       if (!/^\d+(\.\d{1,2})?$/.test(v)) return alert.show('Masukkan jumlah dalam RM, cth 150 atau 150.50');
       try {
         const f = fail.input.files[0];
-        const r = await api('/belanja', { method: 'POST', body: { id, tarikh: tarikh.input.value, kategori_id: Number(kategori.value), perihal: perihal.input.value, penerima: penerima.input.value, jumlah_sen: Math.round(Number(v) * 100), rujukan: rujukan.input.value, fail: f ? await fileToPayload(f) : undefined } });
+        const r = await api('/belanja', { method: 'POST', body: { id, tarikh: tarikh.input.value, kategori_id: Number(kategori.value), perihal: perihal.input.value, penerima: penerima.input.value, jumlah_sen: Math.round(Number(v) * 100), rujukan: rujukan.input.value, akaun: akaun.input.value, fail: f ? await fileToPayload(f) : undefined } });
         c(); toast(`Belanja ${r.no_belanja} direkod.`); selesai();
       } catch (e) { alert.show(e.message); }
     }) }] });

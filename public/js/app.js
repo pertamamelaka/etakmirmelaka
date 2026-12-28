@@ -31,6 +31,8 @@ import { renderTetapSemula } from './views/tetap-semula.js';
 import { renderLaman, renderPosAwam } from './views/laman.js';
 import { renderUrusLaman } from './views/urus-laman.js';
 import { renderBorangAhli } from './views/borang-ahli.js';
+import { renderBuku } from './views/buku.js';
+import { renderPenyata } from './views/penyata.js';
 import { renderUrusBorang } from './views/urus-borang.js';
 
 import { renderRekodKutipan } from './views/rekod-kutipan.js';
@@ -47,7 +49,7 @@ const VIEWS = {
   'rekod-kutipan': renderRekodKutipan, belanja: renderBelanja, kewangan: renderKewangan,
   bayar: renderBayar, bayaran: renderBayaran, kelulusan: renderKelulusan, resit: renderResit,
   'status-bayaran': renderStatusBayaran, callback: renderCallback, aduan: renderAduan,
-  tuntutan: renderTuntutan, tetapan: renderTetapan, laporan: renderLaporan, audit: renderAudit, 'urus-laman': renderUrusLaman, 'borang-ahli': renderUrusBorang,
+  tuntutan: renderTuntutan, tetapan: renderTetapan, laporan: renderLaporan, audit: renderAudit, 'urus-laman': renderUrusLaman, 'borang-ahli': renderUrusBorang, buku: renderBuku, penyata: renderPenyata,
 };
 // Halaman tanpa item menu sendiri (dibuka dari pautan). roles: semakan paparan sahaja; server tetap menyemak.
 const ALL_ROLES = ['admin', 'ydp', 'su', 'bendahari', 'guru'];

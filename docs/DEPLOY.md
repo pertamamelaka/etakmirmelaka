@@ -28,7 +28,7 @@ Simpan semua kata laluan dalam pengurus kata laluan (Bitwarden/1Password), bukan
 1. Cloudflare dashboard > **Storage & Databases** > **D1** > **Create database**. Nama: `etakmir`. Lokasi: pilih Asia (APAC) jika ditanya.
 2. Buka database > tab **Console**. Salin seluruh isi `db/schema.sql`, tampal, **Execute**.
 3. Salin seluruh isi `db/seed.sql`, tampal, **Execute**.
-4. Semak tab **Tables**: patut ada 29 jadual.
+4. Semak tab **Tables**: patut ada 31 jadual.
    - **Database sedia ada (naik taraf):** jangan jalankan semula `schema.sql`; ia tidak menambah lajur pada jadual lama. Jalankan fail dalam `db/migrasi/` ikut nombor, sekali sahaja, sebelum deploy kod baharu. Ikut `docs/LANGKAH-MANUAL.md`.
 5. Salin **Database ID** (bukan rahsia). Buka `wrangler.toml` dalam repo, ganti `database_id = "00000000-..."` dengan ID itu, commit.
 

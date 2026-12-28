@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { fileToPayload } from '../files.js';
 import { rmText } from './kadar-yuran.js';
 import { fileLinks } from './aduan.js';
+import { pilihAkaun } from './buku.js';
 
 const KIND = { Draf: 'muted', Dihantar: 'info', Disemak: 'info', Disahkan: 'warning', Diluluskan: 'success', Ditolak: 'danger', Dibayar: 'success' };
 const STAFF = ['admin', 'ydp', 'su', 'bendahari'];
@@ -148,7 +149,7 @@ function actionModal(ctx, id, c, tindakan, reload) {
   const alert = alertBox();
   const cat = h('textarea', { class: 'input', id: 'cat-t', rows: 3, maxlength: 1000 });
   const parts = [alert];
-  let jumlah, tarikh, ruj;
+  let jumlah, tarikh, ruj, akaun;
   if (tindakan === 'Lulus') {
     const def = c.jumlah_dituntut_sen != null ? (c.jumlah_dituntut_sen / 100).toFixed(2) : '';
     jumlah = field({ label: 'Jumlah diluluskan (RM)', name: 'jl', type: 'number', required: true, attrs: { min: 0.01, step: '0.01', value: def, inputmode: 'decimal' },
@@ -158,7 +159,8 @@ function actionModal(ctx, id, c, tindakan, reload) {
   if (tindakan === 'Bayar') {
     tarikh = field({ label: 'Tarikh bayaran', name: 'bt', type: 'date', required: true, attrs: { max: today(), value: today() } });
     ruj = field({ label: 'Rujukan bayaran', name: 'br', required: true, attrs: { maxlength: 100 }, hint: 'Cth no. transaksi IBG/DuitNow atau no. cek.' });
-    parts.push(h('p', {}, `Jumlah diluluskan: ${rmText(c.jumlah_diluluskan_sen)}`), tarikh, ruj);
+    akaun = pilihAkaun('b-akaun-t', 'Dibayar dari');
+    parts.push(h('p', {}, `Jumlah diluluskan: ${rmText(c.jumlah_diluluskan_sen)}`), tarikh, akaun, ruj);
   }
   const wajib = tindakan === 'Pulang' || tindakan === 'Tolak';
   parts.push(h('div', { class: 'field' }, h('label', { for: 'cat-t' }, wajib ? 'Sebab ' : 'Catatan (pilihan)', wajib ? h('span', { class: 'req' }, '*') : null), cat));
@@ -167,7 +169,7 @@ function actionModal(ctx, id, c, tindakan, reload) {
     { label: 'Batal', onClick: (close) => close() },
     { label, class: tindakan === 'Tolak' ? 'btn-danger' : 'btn-primary', onClick: (close, btn) => busy(btn, async () => {
       try {
-        await api(`/claims/${id}/tindakan`, { method: 'POST', body: { tindakan, catatan: cat.value, jumlah_diluluskan: jumlah && jumlah.input.value, bayar_tarikh: tarikh && tarikh.input.value, bayar_rujukan: ruj && ruj.input.value } });
+        await api(`/claims/${id}/tindakan`, { method: 'POST', body: { tindakan, catatan: cat.value, jumlah_diluluskan: jumlah && jumlah.input.value, bayar_tarikh: tarikh && tarikh.input.value, bayar_rujukan: ruj && ruj.input.value, bayar_akaun: akaun && akaun.input.value } });
         close(); toast(`${c.no_tuntutan}: ${TINDAKAN_LABEL[tindakan]}.`); reload();
       } catch (e) { alert.show(e.message); }
     }) },

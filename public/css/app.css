@@ -523,3 +523,17 @@ tr.dipilih td { background: #F1F7F3; }
 .field .check-row { display: flex; font-weight: 400; margin: var(--s2) 0 0; }
 .senarai-amaran.merah { color: var(--danger); font-weight: 600; text-align: left; }
 @media (max-width: 639px) { .table td.sel-kosong { display: none; } .borang-ahli { padding: var(--s4); } }
+
+/* Penyata kewangan */
+.penyata-ringkas { display: table; width: 100%; }
+.penyata-ringkas tbody { display: table-row-group; }
+.penyata-ringkas tr { display: table-row; }
+.penyata-ringkas td, .penyata-ringkas th { display: table-cell; padding: var(--s2) var(--s1); vertical-align: top; }
+.penyata-ringkas td.num { text-align: right; white-space: nowrap; }
+.pr-tajuk th { text-align: left; font-size: 13px; color: var(--muted); padding-top: var(--s4); }
+.pr-jumlah td, .pr-baki td { font-weight: 700; }
+.semak-hantar dt { font-size: 14px; color: var(--muted); }
+.semak-hantar dd { margin: 0 0 var(--s3); font-weight: 600; overflow-wrap: anywhere; }
+.kad-penyata .stat-value { font-size: 22px; white-space: nowrap; }
+.pilih-kat { min-width: 180px; }
+@media (max-width: 639px) { .kad-penyata { grid-template-columns: 1fr 1fr; } .kad-penyata .stat-value { font-size: 18px; } }

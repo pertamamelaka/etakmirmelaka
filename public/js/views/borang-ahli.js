@@ -1,5 +1,5 @@
 // Borang awam "Kemas kini maklumat ahli": dibuka melalui pautan #/kemas-kini/<kod>. Tidak memaparkan data sedia ada.
-import { h, clear, field, alertBox, busy } from '../ui.js';
+import { h, clear, field, alertBox, busy, modal } from '../ui.js';
 import { api } from '../api.js';
 import { hakCipta, kredit } from '../kaki.js';
 
@@ -21,6 +21,21 @@ export function kotakTiadaEmel(em, teks) {
   chk.addEventListener('change', () => { em.input.disabled = chk.checked; if (chk.checked) { em.input.value = ''; em.setError(''); } });
   const w = h('label', { class: 'check-row' }, chk, h('span', {}, teks)); w.input = chk;
   return w;
+}
+
+const EMEL_SILAP = /@(gmial|gmai|gamil|gmal|gnail|yaho|yhoo|hotmal|hotmial)\.|\.(con|cmo|comm|co)$/i;
+
+/** Popup pengesahan sebelum hantar. Pulangkan true jika ahli sahkan. */
+function sahkan(v, tiada) {
+  return new Promise((selesai) => {
+    let jawab = false;
+    const ic = v.ic.replace(/^(\d{6})(\d{2})(\d{4})$/, '$1-$2-$3');
+    modal({ title: 'Semak sekali lagi sebelum hantar', onClose: () => selesai(jawab), body: h('div', { class: 'semak-hantar' },
+      h('p', {}, tiada ? 'Mohon pastikan No. IC dan no. telefon anda betul. Persatuan akan menghubungi anda melalui nombor ini.' : 'Mohon pastikan No. IC anda betul, dan emel ini masih aktif serta boleh anda buka. Pautan untuk membuka akaun akan dihantar ke emel ini.'),
+      h('dl', {}, [['No. Kad Pengenalan', ic], ['Nama', v.nama], ['No. telefon', v.no_telefon], ['Emel', tiada ? 'Tiada emel' : v.email]].map(([t, x]) => [h('dt', {}, t), h('dd', {}, x)])),
+      !tiada && EMEL_SILAP.test(v.email.trim()) ? h('div', { class: 'alert alert-warning' }, 'Ejaan emel ini nampak luar biasa. Semak semula bahagian selepas @.') : null),
+    actions: [{ label: 'Betulkan semula', class: 'btn-secondary', onClick: (c) => c() }, { label: 'Ya, semuanya betul', class: 'btn-primary', onClick: (c) => { jawab = true; c(); } }] });
+  });
 }
 
 export async function renderBorangAhli(root, ctx, [kod = '']) {
@@ -61,7 +76,11 @@ export async function renderBorangAhli(root, ctx, [kod = '']) {
     busy(btn, async () => {
       Object.values(F).forEach((f) => f.setError('')); alert.show(''); ralatSetuju.classList.add('hidden');
       try {
-        const r = await api('/public/borang-ahli', { method: 'POST', body: { kod, tiada_emel: tiada.input.checked, setuju: setuju.checked, ...Object.fromEntries(Object.entries(F).map(([k, f]) => [k, f.input.value])) } });
+        const v = Object.fromEntries(Object.entries(F).map(([k, f]) => [k, f.input.value]));
+        const body = { kod, tiada_emel: tiada.input.checked, setuju: setuju.checked, ...v };
+        await api('/public/borang-ahli', { method: 'POST', body: { ...body, semak: true } }); // semak medan dahulu; belum disimpan
+        if (!(await sahkan(v, tiada.input.checked))) return;
+        const r = await api('/public/borang-ahli', { method: 'POST', body });
         card.replaceChildren(...kepala(), h('div', { class: 'alert alert-success', role: 'status' }, r.mesej),
           h('p', {}, tiada.input.checked ? 'Selepas disahkan, persatuan akan menghubungi anda melalui telefon untuk memberi kod akaun.' : 'Selepas disahkan, pautan untuk membuka akaun akan dihantar ke emel anda. Semak juga folder spam.'),
           h('p', { class: 'muted' }, 'Tersilap isi? Buka semula pautan ini dan hantar borang sekali lagi.'), h('a', { href: '#/laman' }, 'Ke laman utama'), kaki());
